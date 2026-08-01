@@ -19,7 +19,7 @@ export default function DashboardPage() {
   const [apiKey, setApiKey] = useState<string>("");
 
   return (
-    <div className="min-h-screen bg-background text-white flex flex-col font-sans selection:bg-primary-500/30 selection:text-primary-500">
+    <div className="min-h-screen bg-[#030712] text-white flex flex-col font-sans selection:bg-primary-500/30 selection:text-primary-500">
       {/* Header Navbar */}
       <Navbar
         activeRepoId={activeRepoId}
@@ -34,15 +34,17 @@ export default function DashboardPage() {
         <Sidebar activeTab={activeTab} onTabChange={setActiveTab} />
 
         {/* Dynamic Tab View Area */}
-        <main className="flex-1 overflow-y-auto bg-background/50">
-          {activeTab === "overview" && <OverviewView repoId={activeRepoId} />}
-          {activeTab === "chat" && <ChatView repoId={activeRepoId} apiKey={apiKey} />}
-          {activeTab === "graph" && <KnowledgeGraphView repoId={activeRepoId} />}
-          {activeTab === "simulator" && <ImpactSimulatorView repoId={activeRepoId} />}
-          {activeTab === "pr-review" && <PRReviewerView />}
-          {activeTab === "scorecard" && <ScorecardView repoId={activeRepoId} />}
-          {activeTab === "testgen" && <TestGenView repoId={activeRepoId} />}
-          {activeTab === "observability" && <ObservabilityView />}
+        <main className="flex-1 overflow-y-auto bg-[#030712]/50">
+          <div className="max-w-[1600px] mx-auto">
+            {activeTab === "overview" && <OverviewView repoId={activeRepoId} />}
+            {activeTab === "chat" && <ChatView repoId={activeRepoId} apiKey={apiKey} />}
+            {activeTab === "graph" && <KnowledgeGraphView repoId={activeRepoId} />}
+            {activeTab === "simulator" && <ImpactSimulatorView repoId={activeRepoId} />}
+            {activeTab === "pr-review" && <PRReviewerView />}
+            {activeTab === "scorecard" && <ScorecardView repoId={activeRepoId} />}
+            {activeTab === "testgen" && <TestGenView repoId={activeRepoId} />}
+            {activeTab === "observability" && <ObservabilityView />}
+          </div>
         </main>
       </div>
     </div>

@@ -91,7 +91,20 @@ export interface ImpactResult {
     affectedComponents: string[];
   };
   testImpact: {
+    totalImpacted: number;
+    highRiskCount: number;
+    mediumRiskCount: number;
+    lowRiskCount: number;
+    confidenceScore: number;
+    predictedFailureRate: number;
     failingTestSuites: string[];
+    failingTestDetails: Array<{
+      name: string;
+      type: 'Unit Test' | 'Integration Test' | 'Database Test';
+      risk: 'HIGH' | 'MEDIUM' | 'LOW';
+      reason: string;
+      estimatedFix: string;
+    }>;
     estimatedTestFixTime: string;
   };
   summaryReasoning: string;
@@ -99,7 +112,7 @@ export interface ImpactResult {
 
 export interface CodeReviewResult {
   file: string;
-  overallRating: string; // A+, A, B, C, F
+  overallRating: string;
   solidViolations: Array<{
     principle: 'S' | 'O' | 'L' | 'I' | 'D';
     title: string;

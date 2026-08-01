@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Zap, Database, Globe, ShieldAlert, Cpu, RefreshCw, Layers } from "lucide-react";
+import { Zap, Database, Globe, ShieldAlert, Cpu, RefreshCw, Layers, Clock, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { analyzeSoftwareImpact } from "@/lib/engine/impact-analyzer";
 import { SAMPLE_REPOSITORIES } from "@/lib/engine/sample-repos";
 import { ImpactResult } from "@/lib/engine/types";
@@ -30,15 +30,16 @@ export const ImpactSimulatorView: React.FC<ImpactSimulatorViewProps> = ({ repoId
   const getRiskBadgeColor = (level: string) => {
     switch (level) {
       case "CRITICAL":
-        return "bg-accent-rose/20 text-accent-rose border-accent-rose/40 shadow-glow";
       case "HIGH":
-        return "bg-accent-amber/20 text-accent-amber border-accent-amber/40";
+        return "bg-accent-rose/20 text-accent-rose border-accent-rose/40 shadow-glow";
       case "MEDIUM":
-        return "bg-primary-500/20 text-primary-500 border-primary-500/40";
+        return "bg-accent-amber/20 text-accent-amber border-accent-amber/40";
       default:
         return "bg-accent-emerald/20 text-accent-emerald border-accent-emerald/40";
     }
   };
+
+  const ti = impactResult.testImpact;
 
   return (
     <div className="p-10 space-y-10 max-w-7xl mx-auto">
@@ -84,7 +85,7 @@ export const ImpactSimulatorView: React.FC<ImpactSimulatorViewProps> = ({ repoId
         </div>
       </div>
 
-      {/* Risk Assessment Scorecard Cards (48px Risk Score) */}
+      {/* Risk Assessment Scorecard Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <div className="glass-panel p-6 rounded-2xl border border-[#20293A] space-y-2">
           <div className="text-xs text-text-muted font-mono uppercase tracking-wider font-bold">Target Symbol</div>
@@ -119,15 +120,15 @@ export const ImpactSimulatorView: React.FC<ImpactSimulatorViewProps> = ({ repoId
         </div>
 
         <div className="glass-panel p-6 rounded-2xl border border-[#20293A] space-y-2">
-          <div className="text-xs text-text-muted font-mono uppercase tracking-wider font-bold">Failed Test Suites</div>
+          <div className="text-xs text-text-muted font-mono uppercase tracking-wider font-bold">Predicted Test Impact</div>
           <div className="text-[48px] font-black text-accent-rose font-mono leading-none">
-            {impactResult.testImpact.failingTestSuites.length} <span className="text-sm font-normal text-text-muted">suites</span>
+            {ti.totalImpacted} <span className="text-sm font-normal text-text-muted">tests</span>
           </div>
-          <div className="text-sm text-text-secondary font-mono pt-1">Est. Fix Time: {impactResult.testImpact.estimatedTestFixTime}</div>
+          <div className="text-sm text-text-secondary font-mono pt-1">Confidence: {ti.confidenceScore}% • Failure: {ti.predictedFailureRate}%</div>
         </div>
       </div>
 
-      {/* AI Synthesis Reasoning (19px explanation) */}
+      {/* AI Synthesis Reasoning */}
       <div className="glass-panel p-8 rounded-3xl border border-primary-500/40 bg-primary-500/10 space-y-3">
         <div className="flex items-center gap-2 text-sm font-bold text-primary-500 font-mono uppercase tracking-wider">
           <Cpu className="w-5 h-5" />
@@ -138,7 +139,7 @@ export const ImpactSimulatorView: React.FC<ImpactSimulatorViewProps> = ({ repoId
         </p>
       </div>
 
-      {/* 4 Quadrants Blast Radius Breakdown (28px titles, 18px body) */}
+      {/* 4 Quadrants Blast Radius Breakdown */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {/* Quadrant 1: Compilation Impact */}
         <div className="glass-panel p-8 rounded-3xl border border-[#20293A] space-y-5">
@@ -197,19 +198,64 @@ export const ImpactSimulatorView: React.FC<ImpactSimulatorViewProps> = ({ repoId
           </div>
         </div>
 
-        {/* Quadrant 4: Test Failures */}
-        <div className="glass-panel p-8 rounded-3xl border border-[#20293A] space-y-5">
-          <h3 className="text-[28px] font-bold font-heading text-white flex items-center gap-3">
-            <ShieldAlert className="w-7 h-7 text-accent-rose" />
-            🧪 Failing Unit & Integration Test Suites
-          </h3>
-          <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
-            {impactResult.testImpact.failingTestSuites.map((suite) => (
-              <div key={suite} className="flex items-center justify-between p-4 rounded-xl bg-accent-rose/5 border border-accent-rose/20 text-[18px] font-mono text-accent-rose">
-                <span>{suite}</span>
-                <span className="text-xs px-3 py-1 rounded-full bg-accent-rose/20 font-bold">
-                  FAILED
-                </span>
+        {/* Quadrant 4: ENRICHED PREDICTED TEST IMPACT CARD ⭐ */}
+        <div className="glass-panel p-8 rounded-3xl border border-[#20293A] space-y-6">
+          <div className="flex items-center justify-between border-b border-[#20293A] pb-4">
+            <h3 className="text-[28px] font-bold font-heading text-white flex items-center gap-3">
+              <ShieldAlert className="w-7 h-7 text-accent-rose" />
+              🧪 Predicted Test Impact
+            </h3>
+            <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-accent-rose/20 text-accent-rose border border-accent-rose/40">
+              AI Prediction: {ti.confidenceScore}% Confidence
+            </span>
+          </div>
+
+          {/* Test Risk Metrics Grid */}
+          <div className="grid grid-cols-4 gap-3 font-mono text-center">
+            <div className="p-3 rounded-xl bg-[#111827] border border-[#20293A]">
+              <div className="text-[11px] text-text-muted uppercase">Total Impacted</div>
+              <div className="text-xl font-bold text-white">{ti.totalImpacted}</div>
+            </div>
+            <div className="p-3 rounded-xl bg-accent-rose/10 border border-accent-rose/30">
+              <div className="text-[11px] text-accent-rose uppercase">High Risk</div>
+              <div className="text-xl font-bold text-accent-rose">{ti.highRiskCount}</div>
+            </div>
+            <div className="p-3 rounded-xl bg-accent-amber/10 border border-accent-amber/30">
+              <div className="text-[11px] text-accent-amber uppercase">Medium Risk</div>
+              <div className="text-xl font-bold text-accent-amber">{ti.mediumRiskCount}</div>
+            </div>
+            <div className="p-3 rounded-xl bg-accent-emerald/10 border border-accent-emerald/30">
+              <div className="text-[11px] text-accent-emerald uppercase">Low Risk</div>
+              <div className="text-xl font-bold text-accent-emerald">{ti.lowRiskCount}</div>
+            </div>
+          </div>
+
+          {/* Detailed Test Suite Breakdown */}
+          <div className="space-y-4 max-h-72 overflow-y-auto pr-1 font-sans">
+            {ti.failingTestDetails.map((test, idx) => (
+              <div key={idx} className="p-4 rounded-2xl bg-[#111827] border border-[#20293A] space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 font-mono font-bold text-base text-white">
+                    <span className={test.risk === 'HIGH' ? 'text-accent-rose' : 'text-accent-amber'}>
+                      {test.risk === 'HIGH' ? '❌' : '⚠️'}
+                    </span>
+                    <span>{test.name}</span>
+                  </div>
+                  <span className={`text-xs font-mono font-bold px-2.5 py-0.5 rounded-full border ${getRiskBadgeColor(test.risk)}`}>
+                    {test.type} • {test.risk} RISK
+                  </span>
+                </div>
+
+                <div className="text-sm text-text-secondary leading-relaxed font-sans pl-6">
+                  <strong className="text-text-muted">Reason: </strong> {test.reason}
+                </div>
+
+                <div className="flex items-center justify-between text-xs font-mono text-text-muted pl-6 pt-1">
+                  <span className="flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5 text-primary-500" /> Estimated Fix: <strong className="text-white">{test.estimatedFix}</strong>
+                  </span>
+                  <span className="text-accent-rose font-bold">Predicted Failure: {ti.predictedFailureRate}%</span>
+                </div>
               </div>
             ))}
           </div>

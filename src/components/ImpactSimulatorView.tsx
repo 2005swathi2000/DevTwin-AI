@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Zap, AlertTriangle, CheckCircle2, Database, Globe, Layout, ShieldAlert, Cpu, RefreshCw, Layers, ArrowRight } from "lucide-react";
+import { Zap, Database, Globe, ShieldAlert, Cpu, RefreshCw, Layers } from "lucide-react";
 import { analyzeSoftwareImpact } from "@/lib/engine/impact-analyzer";
 import { SAMPLE_REPOSITORIES } from "@/lib/engine/sample-repos";
 import { ImpactResult } from "@/lib/engine/types";
@@ -41,30 +41,30 @@ export const ImpactSimulatorView: React.FC<ImpactSimulatorViewProps> = ({ repoId
   };
 
   return (
-    <div className="p-8 space-y-8 max-w-7xl mx-auto">
+    <div className="p-10 space-y-10 max-w-7xl mx-auto">
       {/* Header Banner */}
-      <div className="glass-panel p-8 rounded-3xl border border-accent-violet/40 bg-gradient-to-r from-accent-violet/10 via-[#0B1220] to-[#030712] flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-glow-violet">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <span className="p-2.5 rounded-xl bg-accent-violet/20 text-accent-violet border border-accent-violet/40 shadow-glow">
-              <Zap className="w-6 h-6 animate-pulse" />
+      <div className="glass-panel p-8 rounded-3xl border border-accent-violet/40 bg-gradient-to-r from-accent-violet/10 via-[#0B1220] to-[#070B14] flex flex-col lg:flex-row lg:items-center justify-between gap-8 shadow-glow-violet">
+        <div className="space-y-3">
+          <div className="flex items-center gap-3">
+            <span className="p-3 rounded-2xl bg-accent-violet/20 text-accent-violet border border-accent-violet/40 shadow-glow">
+              <Zap className="w-7 h-7 animate-pulse" />
             </span>
-            <h2 className="text-2xl font-black text-white tracking-tight">Software Change Impact Simulator</h2>
-            <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-accent-violet text-white shadow-glow">
+            <h2 className="text-section font-bold font-heading text-white tracking-tight">Software Change Impact Simulator</h2>
+            <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-accent-violet text-white shadow-glow">
               ⭐ HERO FEATURE
             </span>
           </div>
-          <p className="text-xs text-text-secondary max-w-2xl leading-relaxed">
+          <p className="text-body-lg text-text-secondary max-w-3xl leading-relaxed font-sans">
             Simulate source code modifications and predict cascade blast radiuses across compilation targets, REST APIs, database schemas, frontend components, and automated unit test suites.
           </p>
         </div>
 
         {/* Controls */}
-        <div className="flex items-center gap-3 bg-[#030712] p-2 rounded-2xl border border-white/[0.08]">
+        <div className="flex items-center gap-4 bg-[#070B14] p-3 rounded-2xl border border-[#20293A]">
           <select
             value={selectedFile}
             onChange={(e) => setSelectedFile(e.target.value)}
-            className="bg-[#111827] border border-white/[0.08] text-white text-xs font-mono rounded-xl px-4 py-2.5 focus:outline-none focus:border-primary-500 cursor-pointer"
+            className="bg-[#111827] border border-[#20293A] text-white text-sm font-mono rounded-xl px-4 py-3 focus:outline-none focus:border-primary-500 cursor-pointer font-bold"
           >
             {repo.files.map((f) => (
               <option key={f.path} value={f.path} className="bg-[#111827] text-white">
@@ -76,31 +76,31 @@ export const ImpactSimulatorView: React.FC<ImpactSimulatorViewProps> = ({ repoId
           <button
             onClick={handleRunSimulation}
             disabled={isSimulating}
-            className="flex items-center gap-2 bg-gradient-to-r from-accent-violet to-primary-600 hover:from-accent-violet/90 hover:to-primary-500 text-white font-semibold text-xs px-5 py-2.5 rounded-xl shadow-glow-violet transition-all cursor-pointer"
+            className="flex items-center gap-2 bg-gradient-to-r from-accent-violet to-primary-600 hover:opacity-90 text-white font-bold text-btn px-6 py-3 rounded-xl shadow-glow-violet transition-all cursor-pointer"
           >
-            <RefreshCw className={`w-4 h-4 ${isSimulating ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-5 h-5 ${isSimulating ? "animate-spin" : ""}`} />
             <span>{isSimulating ? "Simulating..." : "Simulate Impact"}</span>
           </button>
         </div>
       </div>
 
       {/* Risk Assessment Scorecard Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
-        <div className="glass-panel p-6 rounded-2xl border border-white/[0.08] space-y-2">
-          <div className="text-xs text-text-muted font-mono uppercase tracking-wider">Target Symbol</div>
-          <div className="text-base font-bold text-white font-mono truncate">{impactResult.targetSymbol}</div>
-          <div className="text-[10px] text-text-secondary font-mono truncate">{impactResult.targetFile}</div>
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div className="glass-panel p-6 rounded-2xl border border-[#20293A] space-y-2">
+          <div className="text-xs text-text-muted font-mono uppercase tracking-wider font-bold">Target Symbol</div>
+          <div className="text-lg font-bold text-white font-mono truncate">{impactResult.targetSymbol}</div>
+          <div className="text-xs text-text-secondary font-mono truncate">{impactResult.targetFile}</div>
         </div>
 
-        <div className="glass-panel p-6 rounded-2xl border border-white/[0.08] space-y-2">
-          <div className="text-xs text-text-muted font-mono uppercase tracking-wider">Risk Level</div>
+        <div className="glass-panel p-6 rounded-2xl border border-[#20293A] space-y-2">
+          <div className="text-xs text-text-muted font-mono uppercase tracking-wider font-bold">Risk Level</div>
           <div className="flex items-center gap-3">
             <span className={`text-xs font-bold font-mono px-3 py-1 rounded-full border ${getRiskBadgeColor(impactResult.riskLevel)}`}>
               {impactResult.riskLevel} RISK
             </span>
-            <span className="text-xl font-bold text-white font-mono">{impactResult.riskScore}%</span>
+            <span className="text-2xl font-bold text-white font-mono">{impactResult.riskScore}%</span>
           </div>
-          <div className="w-full bg-[#0B1220] rounded-full h-1.5 overflow-hidden">
+          <div className="w-full bg-[#0B1220] rounded-full h-2 overflow-hidden mt-1">
             <div
               className={`h-full transition-all duration-700 ${
                 impactResult.riskScore > 80 ? "bg-accent-rose" : impactResult.riskScore > 60 ? "bg-accent-amber" : "bg-primary-500"
@@ -110,20 +110,20 @@ export const ImpactSimulatorView: React.FC<ImpactSimulatorViewProps> = ({ repoId
           </div>
         </div>
 
-        <div className="glass-panel p-6 rounded-2xl border border-white/[0.08] space-y-2">
-          <div className="text-xs text-text-muted font-mono uppercase tracking-wider">Files Impacted</div>
-          <div className="text-3xl font-black text-white font-mono">
+        <div className="glass-panel p-6 rounded-2xl border border-[#20293A] space-y-2">
+          <div className="text-xs text-text-muted font-mono uppercase tracking-wider font-bold">Files Impacted</div>
+          <div className="text-4xl font-black text-white font-mono">
             {impactResult.compilationImpact.affectedFilesCount} <span className="text-xs font-normal text-text-muted">files</span>
           </div>
-          <div className="text-[11px] text-accent-emerald font-mono">Direct & Indirect Callers</div>
+          <div className="text-xs text-accent-emerald font-mono">Direct & Indirect Callers</div>
         </div>
 
-        <div className="glass-panel p-6 rounded-2xl border border-white/[0.08] space-y-2">
-          <div className="text-xs text-text-muted font-mono uppercase tracking-wider">Failed Test Suites</div>
-          <div className="text-3xl font-black text-accent-rose font-mono">
+        <div className="glass-panel p-6 rounded-2xl border border-[#20293A] space-y-2">
+          <div className="text-xs text-text-muted font-mono uppercase tracking-wider font-bold">Failed Test Suites</div>
+          <div className="text-4xl font-black text-accent-rose font-mono">
             {impactResult.testImpact.failingTestSuites.length} <span className="text-xs font-normal text-text-muted">suites</span>
           </div>
-          <div className="text-[11px] text-text-secondary font-mono">Est. Fix Time: {impactResult.testImpact.estimatedTestFixTime}</div>
+          <div className="text-xs text-text-secondary font-mono">Est. Fix Time: {impactResult.testImpact.estimatedTestFixTime}</div>
         </div>
       </div>
 
@@ -133,24 +133,24 @@ export const ImpactSimulatorView: React.FC<ImpactSimulatorViewProps> = ({ repoId
           <Cpu className="w-4 h-4" />
           DevTwin AI Blast Radius Synthesis
         </div>
-        <p className="text-xs text-text-secondary leading-relaxed font-mono">
+        <p className="text-sm text-text-secondary leading-relaxed font-mono">
           {impactResult.summaryReasoning}
         </p>
       </div>
 
       {/* 4 Quadrants Blast Radius Breakdown */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {/* Quadrant 1: Compilation Impact */}
-        <div className="glass-panel p-6 rounded-2xl border border-white/[0.08] space-y-4">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2 font-mono">
-            <Layers className="w-4 h-4 text-primary-500" />
+        <div className="glass-panel p-8 rounded-3xl border border-[#20293A] space-y-5">
+          <h3 className="text-card-title font-bold font-heading text-white flex items-center gap-3">
+            <Layers className="w-6 h-6 text-primary-500" />
             💥 Compilation Blast Radius ({impactResult.compilationImpact.affectedFiles.length} Files)
           </h3>
-          <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+          <div className="space-y-2.5 max-h-56 overflow-y-auto pr-2">
             {impactResult.compilationImpact.affectedFiles.map((file) => (
-              <div key={file} className="flex items-center justify-between p-3 rounded-xl bg-[#111827] border border-white/[0.08] text-xs font-mono text-text-secondary">
+              <div key={file} className="flex items-center justify-between p-3.5 rounded-xl bg-[#111827] border border-[#20293A] text-sm font-mono text-text-secondary">
                 <span className="truncate">{file}</span>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-[#0B1220] border border-white/[0.08] text-text-muted font-bold">
+                <span className="text-xs px-2.5 py-0.5 rounded bg-[#0B1220] border border-[#20293A] text-text-muted font-bold">
                   {file.endsWith(".java") ? "Java AST" : "Schema"}
                 </span>
               </div>
@@ -159,37 +159,37 @@ export const ImpactSimulatorView: React.FC<ImpactSimulatorViewProps> = ({ repoId
         </div>
 
         {/* Quadrant 2: REST APIs Breakage */}
-        <div className="glass-panel p-6 rounded-2xl border border-white/[0.08] space-y-4">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2 font-mono">
-            <Globe className="w-4 h-4 text-accent-violet" />
+        <div className="glass-panel p-8 rounded-3xl border border-[#20293A] space-y-5">
+          <h3 className="text-card-title font-bold font-heading text-white flex items-center gap-3">
+            <Globe className="w-6 h-6 text-accent-violet" />
             🌐 Affected REST APIs ({impactResult.apiImpact.affectedEndpoints.length} Endpoints)
           </h3>
-          <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+          <div className="space-y-2.5 max-h-56 overflow-y-auto pr-2">
             {impactResult.apiImpact.affectedEndpoints.map((ep, idx) => (
-              <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-[#111827] border border-white/[0.08] text-xs font-mono">
-                <div className="flex items-center gap-2">
-                  <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${ep.method === 'POST' ? 'bg-accent-violet/20 text-accent-violet' : 'bg-accent-emerald/20 text-accent-emerald'}`}>
+              <div key={idx} className="flex items-center justify-between p-3.5 rounded-xl bg-[#111827] border border-[#20293A] text-sm font-mono">
+                <div className="flex items-center gap-3">
+                  <span className={`px-2.5 py-1 rounded text-xs font-bold ${ep.method === 'POST' ? 'bg-accent-violet/20 text-accent-violet' : 'bg-accent-emerald/20 text-accent-emerald'}`}>
                     {ep.method}
                   </span>
                   <span className="text-white font-bold">{ep.path}</span>
                 </div>
-                <span className="text-[10px] text-text-muted">{ep.handlerFile}</span>
+                <span className="text-xs text-text-muted">{ep.handlerFile}</span>
               </div>
             ))}
           </div>
         </div>
 
         {/* Quadrant 3: Database & Cache Impact */}
-        <div className="glass-panel p-6 rounded-2xl border border-white/[0.08] space-y-4">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2 font-mono">
-            <Database className="w-4 h-4 text-accent-emerald" />
+        <div className="glass-panel p-8 rounded-3xl border border-[#20293A] space-y-5">
+          <h3 className="text-card-title font-bold font-heading text-white flex items-center gap-3">
+            <Database className="w-6 h-6 text-accent-emerald" />
             🗄️ Database & Cache Schema Impact
           </h3>
-          <div className="space-y-3 text-xs font-mono">
-            <div className="text-text-muted text-[11px]">Affected Tables:</div>
-            <div className="flex flex-wrap gap-2">
+          <div className="space-y-3 font-mono text-sm">
+            <div className="text-text-muted text-xs uppercase font-bold">Affected Tables:</div>
+            <div className="flex flex-wrap gap-2.5">
               {impactResult.databaseImpact.affectedTables.map((tbl) => (
-                <span key={tbl} className="px-3 py-1 rounded-xl bg-accent-emerald/10 border border-accent-emerald/30 text-accent-emerald font-bold">
+                <span key={tbl} className="px-3.5 py-1.5 rounded-xl bg-accent-emerald/10 border border-accent-emerald/30 text-accent-emerald font-bold">
                   {tbl}
                 </span>
               ))}
@@ -198,16 +198,16 @@ export const ImpactSimulatorView: React.FC<ImpactSimulatorViewProps> = ({ repoId
         </div>
 
         {/* Quadrant 4: Test Failures */}
-        <div className="glass-panel p-6 rounded-2xl border border-white/[0.08] space-y-4">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2 font-mono">
-            <ShieldAlert className="w-4 h-4 text-accent-rose" />
+        <div className="glass-panel p-8 rounded-3xl border border-[#20293A] space-y-5">
+          <h3 className="text-card-title font-bold font-heading text-white flex items-center gap-3">
+            <ShieldAlert className="w-6 h-6 text-accent-rose" />
             🧪 Failing Unit & Integration Test Suites
           </h3>
-          <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+          <div className="space-y-2.5 max-h-56 overflow-y-auto pr-2">
             {impactResult.testImpact.failingTestSuites.map((suite) => (
-              <div key={suite} className="flex items-center justify-between p-3 rounded-xl bg-accent-rose/5 border border-accent-rose/20 text-xs font-mono text-accent-rose">
+              <div key={suite} className="flex items-center justify-between p-3.5 rounded-xl bg-accent-rose/5 border border-accent-rose/20 text-sm font-mono text-accent-rose">
                 <span>{suite}</span>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-accent-rose/20 font-bold">
+                <span className="text-xs px-2.5 py-0.5 rounded bg-accent-rose/20 font-bold">
                   FAILED
                 </span>
               </div>

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Editor from "@monaco-editor/react";
-import { Code2, Play, Copy, Check, Sparkles, FileCode } from "lucide-react";
+import { Code2, Copy, Check, Sparkles, FileCode } from "lucide-react";
 import { SAMPLE_REPOSITORIES } from "@/lib/engine/sample-repos";
 
 interface TestGenViewProps {
@@ -29,7 +29,7 @@ import com.devtwin.payment.kafka.PaymentEventProducer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import className org.mockito.InjectMocks;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -94,24 +94,24 @@ class PaymentServiceTest {
   };
 
   return (
-    <div className="h-[calc(100vh-4rem)] flex flex-col p-4 space-y-4">
+    <div className="h-[calc(100vh-80px)] flex flex-col p-8 space-y-6">
       {/* Control Header */}
-      <div className="glass-panel p-4 rounded-xl border border-surface-border flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <Code2 className="w-5 h-5 text-accent-violet" />
-          <h2 className="font-bold text-white text-sm">Automated Unit Test Generator</h2>
-          <span className="text-xs text-gray-400 font-mono">Monaco Editor Side-by-Side</span>
+      <div className="glass-panel p-6 rounded-2xl border border-[#20293A] flex flex-wrap items-center justify-between gap-6">
+        <div className="flex items-center gap-3">
+          <Code2 className="w-6 h-6 text-accent-violet" />
+          <h2 className="font-bold font-heading text-white text-lg">Automated Unit Test Generator</h2>
+          <span className="text-xs text-text-secondary font-mono">Monaco Editor Side-by-Side</span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           {/* Target File Selector */}
           <select
             value={selectedFilePath}
             onChange={(e) => setSelectedFilePath(e.target.value)}
-            className="bg-card border border-surface-border text-white text-xs font-mono rounded-lg px-3 py-1.5 focus:outline-none"
+            className="bg-[#111827] border border-[#20293A] text-white text-sm font-mono font-bold rounded-xl px-4 py-2.5 focus:outline-none cursor-pointer"
           >
             {repo.files.map((f) => (
-              <option key={f.path} value={f.path}>
+              <option key={f.path} value={f.path} className="bg-[#111827] text-white">
                 {f.path.split("/").pop()}
               </option>
             ))}
@@ -121,7 +121,7 @@ class PaymentServiceTest {
           <select
             value={framework}
             onChange={(e) => setFramework(e.target.value)}
-            className="bg-card border border-surface-border text-white text-xs font-mono rounded-lg px-3 py-1.5 focus:outline-none"
+            className="bg-[#111827] border border-[#20293A] text-white text-sm font-mono font-bold rounded-xl px-4 py-2.5 focus:outline-none cursor-pointer"
           >
             <option value="JUnit 5 + Mockito">JUnit 5 + Mockito</option>
             <option value="Jest">Jest + React Testing Library</option>
@@ -130,21 +130,21 @@ class PaymentServiceTest {
 
           <button
             onClick={handleCopy}
-            className="flex items-center gap-1.5 bg-accent-violet hover:bg-accent-violet/90 text-white font-medium text-xs px-3 py-1.5 rounded-lg transition-all"
+            className="flex items-center gap-2 bg-gradient-to-r from-accent-violet to-primary-600 hover:opacity-90 text-white font-bold text-btn px-5 py-2.5 rounded-xl shadow-glow transition-all cursor-pointer"
           >
-            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             <span>{copied ? "Copied!" : "Copy Test Suite"}</span>
           </button>
         </div>
       </div>
 
       {/* Side-by-Side Monaco Editor Grid */}
-      <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 overflow-hidden">
+      <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-6 overflow-hidden">
         {/* Left: Source Code Viewer */}
-        <div className="glass-panel rounded-xl border border-surface-border flex flex-col overflow-hidden">
-          <div className="p-3 border-b border-surface-border bg-surface text-xs font-mono text-gray-300 flex items-center gap-2">
+        <div className="glass-panel rounded-2xl border border-[#20293A] flex flex-col overflow-hidden">
+          <div className="p-4 border-b border-[#20293A] bg-[#070B14] text-xs font-mono text-text-secondary flex items-center gap-2 font-bold">
             <FileCode className="w-4 h-4 text-primary-500" />
-            Source File: <span className="text-white font-bold">{selectedFile.path}</span>
+            Source File: <span className="text-white">{selectedFile.path}</span>
           </div>
           <div className="flex-1">
             <Editor
@@ -152,19 +152,19 @@ class PaymentServiceTest {
               language={selectedFile.language}
               theme="vs-dark"
               value={selectedFile.content}
-              options={{ readOnly: true, minimap: { enabled: false }, fontSize: 12 }}
+              options={{ readOnly: true, minimap: { enabled: false }, fontSize: 15, lineHeight: 24 }}
             />
           </div>
         </div>
 
         {/* Right: Generated Test Code */}
-        <div className="glass-panel rounded-xl border border-accent-violet/30 flex flex-col overflow-hidden">
-          <div className="p-3 border-b border-surface-border bg-accent-violet/10 text-xs font-mono text-accent-violet flex items-center justify-between">
+        <div className="glass-panel rounded-2xl border border-accent-violet/40 flex flex-col overflow-hidden">
+          <div className="p-4 border-b border-[#20293A] bg-accent-violet/10 text-xs font-mono text-accent-violet flex items-center justify-between">
             <div className="flex items-center gap-2 font-bold">
               <Sparkles className="w-4 h-4 text-accent-violet" />
               Generated Unit Test Suite ({framework})
             </div>
-            <span className="text-[10px] px-2 py-0.5 rounded bg-accent-violet/20 border border-accent-violet/40">
+            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-accent-violet/20 border border-accent-violet/40">
               Coverage Est: 92%
             </span>
           </div>
@@ -174,7 +174,7 @@ class PaymentServiceTest {
               language="java"
               theme="vs-dark"
               value={generatedTestCode}
-              options={{ minimap: { enabled: false }, fontSize: 12 }}
+              options={{ minimap: { enabled: false }, fontSize: 15, lineHeight: 24 }}
             />
           </div>
         </div>

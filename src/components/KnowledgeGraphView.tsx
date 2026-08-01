@@ -25,25 +25,25 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({ repoId }
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
 
-  // Convert engine graph nodes to React Flow format
+  // Convert engine graph nodes to React Flow format with 17px node labels
   const initialNodes: Node[] = useMemo(() => {
     const layoutPositions: Record<string, { x: number; y: number }> = {
       node_1: { x: 50, y: 50 },
-      node_2: { x: 50, y: 180 },
-      node_3: { x: 320, y: 180 },
-      node_4: { x: 50, y: 350 },
-      node_5: { x: 50, y: 480 },
-      node_6: { x: 320, y: 480 },
-      node_7: { x: 50, y: 650 },
-      node_8: { x: 600, y: 350 },
-      node_9: { x: 600, y: 480 },
-      node_10: { x: 600, y: 650 },
-      node_11: { x: 600, y: 180 },
-      node_12: { x: 320, y: 650 },
+      node_2: { x: 50, y: 200 },
+      node_3: { x: 380, y: 200 },
+      node_4: { x: 50, y: 400 },
+      node_5: { x: 50, y: 550 },
+      node_6: { x: 380, y: 550 },
+      node_7: { x: 50, y: 750 },
+      node_8: { x: 720, y: 400 },
+      node_9: { x: 720, y: 550 },
+      node_10: { x: 720, y: 750 },
+      node_11: { x: 720, y: 200 },
+      node_12: { x: 380, y: 750 },
     };
 
     return repo.graph.nodes.map((n) => {
-      let colorClass = "border-primary-500/50 bg-card text-white";
+      let colorClass = "border-primary-500/50 bg-[#111827] text-white";
       if (n.type === "API_ENDPOINT") colorClass = "border-accent-violet/60 bg-accent-violet/10 text-accent-violet font-bold";
       if (n.type === "DB_TABLE" || n.type === "ENTITY") colorClass = "border-accent-emerald/60 bg-accent-emerald/10 text-accent-emerald font-bold";
       if (n.type === "REDIS_KEY") colorClass = "border-accent-amber/60 bg-accent-amber/10 text-accent-amber font-bold";
@@ -51,22 +51,22 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({ repoId }
 
       return {
         id: n.id,
-        position: layoutPositions[n.id] || { x: Math.random() * 600, y: Math.random() * 500 },
+        position: layoutPositions[n.id] || { x: Math.random() * 700, y: Math.random() * 600 },
         data: {
           label: (
-            <div className="p-2 space-y-1 font-mono text-xs">
-              <div className="text-[10px] text-gray-400 uppercase tracking-wider">{n.type}</div>
-              <div className="font-bold">{n.name}</div>
+            <div className="p-3 space-y-1.5 font-mono">
+              <div className="text-xs text-text-muted uppercase tracking-wider font-bold">{n.type}</div>
+              <div className="font-bold text-[17px] leading-tight">{n.name}</div>
             </div>
           ),
           rawNode: n,
         },
         style: {
-          borderRadius: "12px",
-          padding: "4px",
-          width: 210,
-          borderWidth: "1px",
-          boxShadow: "0 4px 20px rgba(0,0,0,0.5)",
+          borderRadius: "16px",
+          padding: "6px",
+          width: 250,
+          borderWidth: "1.5px",
+          boxShadow: "0 8px 30px rgba(0,0,0,0.6)",
         },
         className: colorClass,
       };
@@ -79,10 +79,10 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({ repoId }
       source: e.source,
       target: e.target,
       label: e.type,
-      labelStyle: { fill: "#9CA3AF", fontSize: 10, fontFamily: "monospace" },
-      labelBgStyle: { fill: "#0F1420", fillOpacity: 0.8 },
-      style: { stroke: "#374151", strokeWidth: 1.5 },
-      markerEnd: { type: MarkerType.ArrowClosed, color: "#06B6D4" },
+      labelStyle: { fill: "#9CA3AF", fontSize: 12, fontFamily: "monospace", fontWeight: "bold" },
+      labelBgStyle: { fill: "#070B14", fillOpacity: 0.9 },
+      style: { stroke: "#374151", strokeWidth: 2 },
+      markerEnd: { type: MarkerType.ArrowClosed, color: "#3B82F6" },
     }));
   }, [repo]);
 
@@ -100,42 +100,42 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({ repoId }
   }, [nodes, filterType, searchQuery]);
 
   return (
-    <div className="h-[calc(100vh-4rem)] flex flex-col">
+    <div className="h-[calc(100vh-84px)] flex flex-col">
       {/* Top Filter Bar */}
-      <div className="p-4 border-b border-surface-border bg-surface/70 backdrop-blur-md flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <GitGraph className="w-5 h-5 text-primary-500" />
-          <h2 className="font-bold text-white text-sm">14-Level Codebase Knowledge Graph</h2>
-          <span className="text-xs text-gray-400 font-mono">({repo.graph.nodes.length} Nodes, {repo.graph.edges.length} Edges)</span>
+      <div className="p-5 border-b border-[#20293A] bg-[#070B14]/80 backdrop-blur-md flex flex-wrap items-center justify-between gap-6">
+        <div className="flex items-center gap-3">
+          <GitGraph className="w-6 h-6 text-primary-500" />
+          <h2 className="font-bold text-white text-lg font-heading">14-Level Codebase Knowledge Graph</h2>
+          <span className="text-sm text-text-secondary font-mono">({repo.graph.nodes.length} Nodes, {repo.graph.edges.length} Edges)</span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           {/* Node Search */}
-          <div className="flex items-center gap-2 bg-card border border-surface-border px-3 py-1.5 rounded-lg text-xs font-mono">
-            <Search className="w-3.5 h-3.5 text-gray-400" />
+          <div className="flex items-center gap-2 bg-[#111827] border border-[#20293A] px-4 py-2.5 rounded-xl text-sm font-mono">
+            <Search className="w-4 h-4 text-text-muted" />
             <input
               type="text"
               placeholder="Search AST symbols..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="bg-transparent text-white focus:outline-none w-40"
+              className="bg-transparent text-white focus:outline-none w-48 text-sm"
             />
           </div>
 
           {/* Category Filter */}
-          <div className="flex items-center gap-2 bg-card border border-surface-border px-3 py-1.5 rounded-lg text-xs font-mono">
-            <Filter className="w-3.5 h-3.5 text-primary-500" />
+          <div className="flex items-center gap-2 bg-[#111827] border border-[#20293A] px-4 py-2.5 rounded-xl text-sm font-mono">
+            <Filter className="w-4 h-4 text-primary-500" />
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
-              className="bg-transparent text-white focus:outline-none cursor-pointer"
+              className="bg-transparent text-white focus:outline-none cursor-pointer text-sm font-bold pr-2"
             >
-              <option value="ALL" className="bg-card">All Node Types</option>
-              <option value="CLASS" className="bg-card">Classes</option>
-              <option value="API_ENDPOINT" className="bg-card">API Endpoints</option>
-              <option value="DB_TABLE" className="bg-card">DB Tables</option>
-              <option value="REDIS_KEY" className="bg-card">Redis Cache</option>
-              <option value="KAFKA_TOPIC" className="bg-card">Kafka Topics</option>
+              <option value="ALL" className="bg-[#111827]">All Node Types</option>
+              <option value="CLASS" className="bg-[#111827]">Classes</option>
+              <option value="API_ENDPOINT" className="bg-[#111827]">API Endpoints</option>
+              <option value="DB_TABLE" className="bg-[#111827]">DB Tables</option>
+              <option value="REDIS_KEY" className="bg-[#111827]">Redis Cache</option>
+              <option value="KAFKA_TOPIC" className="bg-[#111827]">Kafka Topics</option>
             </select>
           </div>
         </div>
@@ -143,7 +143,7 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({ repoId }
 
       {/* Main Canvas & Details Sidebar Split */}
       <div className="flex-1 flex relative overflow-hidden">
-        <div className="flex-1 h-full bg-[#080B11]">
+        <div className="flex-1 h-full bg-[#070B14]">
           <ReactFlow
             nodes={filteredNodes}
             edges={edges}
@@ -152,34 +152,34 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({ repoId }
             onNodeClick={(_, node) => setSelectedNode(node)}
             fitView
           >
-            <Background color="#1E2638" gap={24} size={1} />
-            <Controls className="!bg-card !border-surface-border !text-white" />
+            <Background color="#20293A" gap={28} size={1.5} />
+            <Controls className="!bg-[#111827] !border-[#20293A] !text-white" />
           </ReactFlow>
         </div>
 
-        {/* Selected Node Details Drawer */}
+        {/* Selected Node Details Drawer (24px Title, 18px text) */}
         {selectedNode && (
-          <div className="w-80 border-l border-surface-border bg-card/95 backdrop-blur-md p-5 space-y-4 shadow-2xl z-20 overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-surface-border pb-3">
-              <h3 className="font-bold text-white text-sm flex items-center gap-2">
-                <Info className="w-4 h-4 text-primary-500" />
+          <div className="w-96 border-l border-[#20293A] bg-[#111827]/95 backdrop-blur-md p-8 space-y-6 shadow-2xl z-20 overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#20293A] pb-4">
+              <h3 className="font-bold text-white text-lg flex items-center gap-2 font-heading">
+                <Info className="w-5 h-5 text-primary-500" />
                 AST Node Inspector
               </h3>
-              <button onClick={() => setSelectedNode(null)} className="text-gray-400 hover:text-white text-xs">✕</button>
+              <button onClick={() => setSelectedNode(null)} className="text-text-muted hover:text-white text-sm font-bold">✕</button>
             </div>
 
-            <div className="space-y-3 font-mono text-xs">
+            <div className="space-y-4 font-mono text-[18px]">
               <div>
-                <span className="text-gray-500 uppercase text-[10px]">Symbol Name</span>
-                <div className="text-sm font-bold text-primary-500 font-mono mt-0.5">{selectedNode.data.rawNode?.name}</div>
+                <span className="text-text-muted uppercase text-xs font-bold">Symbol Name</span>
+                <div className="text-[24px] font-bold text-primary-500 font-heading mt-1">{selectedNode.data.rawNode?.name}</div>
               </div>
               <div>
-                <span className="text-gray-500 uppercase text-[10px]">Node Category</span>
-                <div className="text-white font-bold mt-0.5">{selectedNode.data.rawNode?.type}</div>
+                <span className="text-text-muted uppercase text-xs font-bold">Node Category</span>
+                <div className="text-white font-bold mt-1 text-base">{selectedNode.data.rawNode?.type}</div>
               </div>
               <div>
-                <span className="text-gray-500 uppercase text-[10px]">Source File</span>
-                <div className="text-gray-300 break-all text-[11px] mt-0.5">{selectedNode.data.rawNode?.filePath}</div>
+                <span className="text-text-muted uppercase text-xs font-bold">Source File</span>
+                <div className="text-text-secondary break-all text-sm mt-1">{selectedNode.data.rawNode?.filePath}</div>
               </div>
             </div>
           </div>

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Editor from "@monaco-editor/react";
-import { Folder, FileCode, GitBranch, Star, GitFork, Cpu, ShieldCheck } from "lucide-react";
+import { FileCode, Star, GitFork } from "lucide-react";
 import { SAMPLE_REPOSITORIES } from "@/lib/engine/sample-repos";
 
 interface OverviewViewProps {
@@ -16,68 +16,87 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId }) => {
   const activeFile = repo.files.find((f) => f.path === activeFilePath) || repo.files[0];
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Repository Banner */}
-      <div className="glass-panel p-6 rounded-2xl border border-surface-border space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-primary-500/20 text-primary-500 border border-primary-500/30">
+    <div className="p-10 space-y-10">
+      {/* Repository Banner Header */}
+      <div className="glass-panel p-8 rounded-3xl border border-[#20293A] space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <span className="text-sm font-mono font-bold px-3 py-1 rounded-full bg-primary-500/20 text-primary-500 border border-primary-500/30">
                 {repo.language}
               </span>
-              <h2 className="text-xl font-bold text-white tracking-tight">{repo.name}</h2>
+              <h2 className="text-[40px] font-extrabold text-white tracking-tight font-heading leading-tight">{repo.name}</h2>
             </div>
-            <p className="text-xs text-gray-400 max-w-3xl">{repo.description}</p>
+            <p className="text-[20px] text-text-secondary max-w-4xl leading-relaxed font-sans">{repo.description}</p>
           </div>
 
-          <div className="flex items-center gap-4 text-xs font-mono">
-            <div className="flex items-center gap-1.5 text-gray-300">
-              <Star className="w-4 h-4 text-accent-amber" />
+          <div className="flex items-center gap-6 text-base font-mono">
+            <div className="flex items-center gap-2 text-white bg-[#111827] px-4 py-2.5 rounded-xl border border-[#20293A]">
+              <Star className="w-5 h-5 text-accent-amber" />
               <span>{repo.stars} stars</span>
             </div>
-            <div className="flex items-center gap-1.5 text-gray-300">
-              <GitFork className="w-4 h-4 text-primary-500" />
+            <div className="flex items-center gap-2 text-white bg-[#111827] px-4 py-2.5 rounded-xl border border-[#20293A]">
+              <GitFork className="w-5 h-5 text-primary-500" />
               <span>{repo.forks} forks</span>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-4 pt-2 border-t border-surface-border text-xs font-mono text-gray-400">
-          <div>Files: <strong className="text-white">{repo.graph.stats.totalFiles}</strong></div>
-          <div>Classes: <strong className="text-white">{repo.graph.stats.totalClasses}</strong></div>
-          <div>REST APIs: <strong className="text-white">{repo.graph.stats.totalAPIs}</strong></div>
-          <div>DB Tables: <strong className="text-white">{repo.graph.stats.totalTables}</strong></div>
-          <div>LOC: <strong className="text-white">{repo.graph.stats.loc}</strong></div>
-          <div>Health Score: <strong className="text-accent-emerald">{repo.graph.stats.healthScore}/100</strong></div>
+        {/* Statistics Metric Bar */}
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-6 pt-6 border-t border-[#20293A] font-mono text-[18px]">
+          <div className="space-y-1">
+            <div className="text-text-muted text-sm uppercase">Files</div>
+            <div className="text-[22px] font-bold text-white">{repo.graph.stats.totalFiles}</div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-text-muted text-sm uppercase">Classes</div>
+            <div className="text-[22px] font-bold text-white">{repo.graph.stats.totalClasses}</div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-text-muted text-sm uppercase">REST APIs</div>
+            <div className="text-[22px] font-bold text-white">{repo.graph.stats.totalAPIs}</div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-text-muted text-sm uppercase">DB Tables</div>
+            <div className="text-[22px] font-bold text-white">{repo.graph.stats.totalTables}</div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-text-muted text-sm uppercase">Lines of Code</div>
+            <div className="text-[22px] font-bold text-white">{repo.graph.stats.loc}</div>
+          </div>
+          <div className="space-y-1">
+            <div className="text-text-muted text-sm uppercase">Health Score</div>
+            <div className="text-[22px] font-bold text-accent-emerald">{repo.graph.stats.healthScore}/100</div>
+          </div>
         </div>
       </div>
 
       {/* Codebase File Explorer & Monaco Editor Split */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-[480px]">
-        {/* Left: File Tree */}
-        <div className="glass-panel p-4 rounded-xl border border-surface-border space-y-2 overflow-y-auto font-mono text-xs">
-          <div className="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-2">Indexed Source Files</div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 h-[580px]">
+        {/* Left: File Tree (17-18px text) */}
+        <div className="glass-panel p-6 rounded-3xl border border-[#20293A] space-y-3 overflow-y-auto font-mono text-[17px]">
+          <div className="text-xs text-text-muted font-bold uppercase tracking-wider mb-3">Indexed Source Files</div>
           {repo.files.map((file) => (
             <button
               key={file.path}
               onClick={() => setActiveFilePath(file.path)}
-              className={`w-full text-left p-2.5 rounded-lg transition-all flex items-center gap-2 truncate ${
+              className={`w-full text-left p-3.5 rounded-xl transition-all flex items-center gap-3 truncate ${
                 activeFilePath === file.path
-                  ? "bg-primary-600/20 text-primary-500 border border-primary-500/30 font-bold"
-                  : "text-gray-300 hover:text-white hover:bg-card"
+                  ? "bg-primary-600/20 text-primary-500 border border-primary-500/40 font-bold"
+                  : "text-text-secondary hover:text-white hover:bg-[#111827]"
               }`}
             >
-              <FileCode className="w-4 h-4 shrink-0" />
-              <span className="truncate text-xs">{file.path.split("/").pop()}</span>
+              <FileCode className="w-5 h-5 shrink-0" />
+              <span className="truncate">{file.path.split("/").pop()}</span>
             </button>
           ))}
         </div>
 
-        {/* Right: Monaco Editor Code Preview */}
-        <div className="md:col-span-2 glass-panel rounded-xl border border-surface-border flex flex-col overflow-hidden">
-          <div className="p-3 border-b border-surface-border bg-surface text-xs font-mono text-gray-300 flex items-center justify-between">
-            <span className="text-white font-bold">{activeFile.path}</span>
-            <span className="text-[10px] px-2 py-0.5 rounded bg-card border border-surface-border text-gray-400">
+        {/* Right: Monaco Editor Code Preview (16px font, 1.8 line height) */}
+        <div className="md:col-span-2 glass-panel rounded-3xl border border-[#20293A] flex flex-col overflow-hidden">
+          <div className="p-4 border-b border-[#20293A] bg-[#070B14] text-sm font-mono text-text-secondary flex items-center justify-between">
+            <span className="text-white font-bold text-base">{activeFile.path}</span>
+            <span className="text-xs px-3 py-1 rounded-full bg-[#111827] border border-[#20293A] text-text-muted font-mono">
               {activeFile.language}
             </span>
           </div>
@@ -87,7 +106,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId }) => {
               language={activeFile.language}
               theme="vs-dark"
               value={activeFile.content}
-              options={{ readOnly: true, minimap: { enabled: false }, fontSize: 12 }}
+              options={{ readOnly: true, minimap: { enabled: false }, fontSize: 16, lineHeight: 28 }}
             />
           </div>
         </div>

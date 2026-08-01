@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import {
   Bot,
   GitGraph,
@@ -11,6 +12,8 @@ import {
   Activity,
   Layers,
   Settings,
+  GripVertical,
+  Cpu,
 } from "lucide-react";
 
 export type ModuleTab =
@@ -29,6 +32,37 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
+  const [sidebarWidth, setSidebarWidth] = useState<number>(310);
+  const [isResizing, setIsResizing] = useState<boolean>(false);
+  const sidebarRef = useRef<HTMLElement>(null);
+
+  // Mouse Drag Resize Logic for Left Sidebar
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isResizing) return;
+      const newWidth = Math.min(480, Math.max(240, e.clientX));
+      setSidebarWidth(newWidth);
+    };
+
+    const handleMouseUp = () => {
+      setIsResizing(false);
+      document.body.style.cursor = "default";
+      document.body.style.userSelect = "auto";
+    };
+
+    if (isResizing) {
+      document.body.style.cursor = "col-resize";
+      document.body.style.userSelect = "none";
+      window.addEventListener("mousemove", handleMouseMove);
+      window.addEventListener("mouseup", handleMouseUp);
+    }
+
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseup", handleMouseUp);
+    };
+  }, [isResizing]);
+
   const menuItems = [
     {
       id: "overview" as ModuleTab,
@@ -82,12 +116,42 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
   ];
 
   return (
-    <aside className="w-[310px] border-r border-[#20293A] bg-[#070B14]/90 backdrop-blur-xl p-6 flex flex-col justify-between h-[calc(100vh-84px)] sticky top-[84px] z-40 shrink-0">
+    <aside
+      ref={sidebarRef}
+      style={{ width: `${sidebarWidth}px` }}
+      className="border-r border-[#20293A] bg-[#070B14]/90 backdrop-blur-xl p-6 flex flex-col justify-between h-[calc(100vh-84px)] sticky top-[84px] z-40 shrink-0 relative transition-none"
+    >
+      {/* Drag Handle on Right Border */}
+      <div
+        onMouseDown={() => setIsResizing(true)}
+        className="absolute top-0 right-0 w-2 h-full hover:bg-primary-500/50 cursor-col-resize flex items-center justify-center group z-50"
+        title="Click & Drag to Push/Pull Resize Sidebar"
+      >
+        <div className="w-1 h-12 rounded-full bg-[#20293A] group-hover:bg-primary-500 transition-colors flex items-center justify-center">
+          <GripVertical className="w-3 h-3 text-text-muted opacity-0 group-hover:opacity-100" />
+        </div>
+      </div>
+
       <div className="space-y-6">
+        {/* Logo Link to Landing Page */}
+        <Link href="/" className="flex items-center gap-3 p-2 rounded-xl hover:bg-[#111827] transition-all group">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary-600 to-accent-violet p-[1px]">
+            <div className="w-full h-full bg-[#070B14] rounded-[11px] flex items-center justify-center">
+              <Cpu className="w-4 h-4 text-primary-500" />
+            </div>
+          </div>
+          <div>
+            <div className="font-bold text-base text-white font-heading group-hover:text-primary-500 transition-colors">
+              DevTwin AI
+            </div>
+            <div className="text-[11px] text-text-muted font-mono">← Back to Landing Page</div>
+          </div>
+        </Link>
+
         <div className="space-y-3">
           <div className="px-3 py-1.5 text-[14px] font-bold uppercase tracking-wider text-text-muted font-mono flex items-center justify-between">
-            <span>PLATFORM MODULES</span>
-            <span className="text-primary-500 font-normal text-xs">8 Modules</span>
+            <span>MODULES</span>
+            <span className="text-primary-500 font-normal text-xs">{sidebarWidth}px</span>
           </div>
 
           <nav className="space-y-2">
@@ -118,7 +182,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
                     />
                     <span className="truncate">{item.label}</span>
                   </div>
-                  {item.badge && (
+                  {item.badge && sidebarWidth > 270 && (
                     <span
                       className={`text-[11px] px-2.5 py-0.5 rounded-full font-mono font-bold ${
                         item.highlight
@@ -147,10 +211,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
                 S
               </div>
             </div>
-            <div>
-              <div className="font-bold text-base text-white font-heading">Swathi H</div>
-              <div className="text-xs text-text-muted font-mono">Principal Architect</div>
-            </div>
+            {sidebarWidth > 260 && (
+              <div>
+                <div className="font-bold text-base text-white font-heading">Swathi H</div>
+                <div className="text-xs text-text-muted font-mono">Principal Architect</div>
+              </div>
+            )}
           </div>
           <Settings className="w-5 h-5 text-text-muted hover:text-white" />
         </div>

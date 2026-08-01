@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { Cpu, GitBranch, Key, ShieldCheck, Zap, Search, User, Command } from "lucide-react";
 import { SAMPLE_REPOSITORIES } from "@/lib/engine/sample-repos";
 
@@ -23,17 +24,17 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="h-[84px] border-b border-[#20293A] bg-[#070B14]/90 backdrop-blur-xl px-8 flex items-center justify-between sticky top-0 z-50">
-      {/* Brand & Repo Selector */}
+      {/* Brand & Repo Selector (Logo links to Landing Page /) */}
       <div className="flex items-center gap-8">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-primary-600 via-accent-violet to-accent-cyan p-[1.5px] shadow-glow">
+        <Link href="/" className="flex items-center gap-3.5 group cursor-pointer">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-primary-600 via-accent-violet to-accent-cyan p-[1.5px] shadow-glow group-hover:scale-105 transition-transform">
             <div className="w-full h-full bg-[#070B14] rounded-[13px] flex items-center justify-center">
               <Cpu className="w-6 h-6 text-primary-500 animate-pulse" />
             </div>
           </div>
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="font-extrabold text-[22px] tracking-tight text-white font-heading">
+              <span className="font-extrabold text-[22px] tracking-tight text-white font-heading group-hover:text-primary-500 transition-colors">
                 DevTwin <span className="text-primary-500 font-mono text-xs px-2 py-0.5 rounded bg-primary-500/10 border border-primary-500/30">AI</span>
               </span>
               <span className="text-[15px] font-bold tracking-wider uppercase px-3 py-1 rounded-full bg-accent-violet/20 text-accent-violet border border-accent-violet/30 font-mono">
@@ -42,11 +43,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
             <p className="text-sm text-text-secondary font-mono">Autonomous Software Intelligence</p>
           </div>
-        </div>
+        </Link>
 
         <div className="h-8 w-[1px] bg-[#20293A]" />
 
-        {/* Repository Selector (22px Bold title) */}
+        {/* Repository Selector */}
         <div className="flex items-center gap-3 bg-[#111827] border border-[#20293A] px-4 py-3 rounded-xl text-base font-mono text-text-secondary hover:border-primary-500/50 transition-all cursor-pointer shadow-md">
           <GitBranch className="w-5 h-5 text-primary-500" />
           <select
@@ -63,7 +64,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* Global Search Bar (17px placeholder) */}
+      {/* Global Search Bar */}
       <div className="hidden lg:flex items-center gap-3 bg-[#111827] border border-[#20293A] px-4 py-3 rounded-2xl w-[450px] text-base text-text-secondary font-mono focus-within:border-primary-500/60 focus-within:shadow-glow transition-all">
         <Search className="w-5 h-5 text-text-muted" />
         <input
@@ -77,15 +78,13 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* Right Controls & Profile */}
+      {/* Right Controls */}
       <div className="flex items-center gap-4">
-        {/* Model Badge (15px) */}
         <div className="hidden sm:flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B1220] border border-[#20293A] text-[15px] text-text-secondary font-mono">
           <Zap className="w-4 h-4 text-accent-emerald animate-pulse" />
           <span>LLM: <strong className="text-white">Gemini 2.5 Flash</strong></span>
         </div>
 
-        {/* API Key Button (16-17px) */}
         <button
           onClick={() => setShowKeyModal(true)}
           className={`flex items-center gap-2 text-[17px] font-semibold px-5 py-2.5 rounded-xl transition-all border font-mono ${
@@ -98,7 +97,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           <span>{apiKey ? "API Key Connected" : "Add Gemini Key"}</span>
         </button>
 
-        {/* User Avatar */}
         <div className="w-11 h-11 rounded-2xl bg-[#111827] border border-[#20293A] flex items-center justify-center text-white hover:border-primary-500/50 transition-all cursor-pointer shadow-md">
           <User className="w-5 h-5 text-text-secondary" />
         </div>

@@ -262,28 +262,51 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId }) => {
               {/* Right Orbit Diagram */}
               <div className="flex items-center justify-center p-4">
                 <div className="relative w-36 h-36 flex items-center justify-center">
-                  <div className="absolute inset-0 rounded-full border border-dashed border-[#6366F1]/30 animate-spin-slow" />
-                  <div className="w-12 h-12 rounded-2xl bg-[#6366F1] flex items-center justify-center text-white font-mono font-bold shadow-lg shadow-[#6366F1]/40 z-10 text-xs">
+                  {/* Orbit Ring */}
+                  <div className="absolute inset-0 rounded-full border border-dashed border-[#6366F1]/40 animate-orbit" />
+
+                  {/* Central Core Node */}
+                  <div className="w-12 h-12 rounded-2xl bg-[#6366F1] flex items-center justify-center text-white font-mono font-bold shadow-xl shadow-[#6366F1]/50 z-20 text-xs">
                     &lt;/&gt;
                   </div>
-                  {/* Orbiting Satellite Nodes */}
-                  <div className="absolute top-1 left-12 w-6 h-6 rounded-lg bg-[#0d1020] border border-[#6366F1]/50 flex items-center justify-center text-[#818CF8]">
-                    <Database className="w-3 h-3" />
-                  </div>
-                  <div className="absolute top-10 right-0 w-6 h-6 rounded-lg bg-[#0d1020] border border-[#6366F1]/50 flex items-center justify-center text-[#818CF8]">
-                    <Box className="w-3 h-3" />
-                  </div>
-                  <div className="absolute bottom-10 right-0 w-6 h-6 rounded-lg bg-[#0d1020] border border-[#6366F1]/50 flex items-center justify-center text-[#818CF8]">
-                    <Server className="w-3 h-3" />
-                  </div>
-                  <div className="absolute bottom-1 left-12 w-6 h-6 rounded-lg bg-[#0d1020] border border-[#6366F1]/50 flex items-center justify-center text-[#818CF8]">
-                    <Code2 className="w-3 h-3" />
-                  </div>
-                  <div className="absolute bottom-10 left-0 w-6 h-6 rounded-lg bg-[#0d1020] border border-[#6366F1]/50 flex items-center justify-center text-[#818CF8]">
-                    <Layers className="w-3 h-3" />
-                  </div>
-                  <div className="absolute top-10 left-0 w-6 h-6 rounded-lg bg-[#0d1020] border border-[#6366F1]/50 flex items-center justify-center text-[#818CF8]">
-                    <FileText className="w-3 h-3" />
+
+                  {/* Orbiting Satellite Container */}
+                  <div className="absolute inset-0 animate-orbit">
+                    <div className="absolute top-1 left-12 w-6 h-6 rounded-lg bg-[#0d1020] border border-[#6366F1]/60 flex items-center justify-center text-[#818CF8] shadow-md">
+                      <div className="animate-counter-orbit">
+                        <Database className="w-3 h-3" />
+                      </div>
+                    </div>
+
+                    <div className="absolute top-10 right-0 w-6 h-6 rounded-lg bg-[#0d1020] border border-[#6366F1]/60 flex items-center justify-center text-[#818CF8] shadow-md">
+                      <div className="animate-counter-orbit">
+                        <Box className="w-3 h-3" />
+                      </div>
+                    </div>
+
+                    <div className="absolute bottom-10 right-0 w-6 h-6 rounded-lg bg-[#0d1020] border border-[#6366F1]/60 flex items-center justify-center text-[#818CF8] shadow-md">
+                      <div className="animate-counter-orbit">
+                        <Server className="w-3 h-3" />
+                      </div>
+                    </div>
+
+                    <div className="absolute bottom-1 left-12 w-6 h-6 rounded-lg bg-[#0d1020] border border-[#6366F1]/60 flex items-center justify-center text-[#818CF8] shadow-md">
+                      <div className="animate-counter-orbit">
+                        <Code2 className="w-3 h-3" />
+                      </div>
+                    </div>
+
+                    <div className="absolute bottom-10 left-0 w-6 h-6 rounded-lg bg-[#0d1020] border border-[#6366F1]/60 flex items-center justify-center text-[#818CF8] shadow-md">
+                      <div className="animate-counter-orbit">
+                        <Layers className="w-3 h-3" />
+                      </div>
+                    </div>
+
+                    <div className="absolute top-10 left-0 w-6 h-6 rounded-lg bg-[#0d1020] border border-[#6366F1]/60 flex items-center justify-center text-[#818CF8] shadow-md">
+                      <div className="animate-counter-orbit">
+                        <FileText className="w-3 h-3" />
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>

@@ -67,3 +67,31 @@
 .code-font {
   font-family: 'JetBrains Mono', Consolas, Monaco, monospace;
 }
+
+/* Orbit Motion Animations for AI Impact Diagram */
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbit-counter-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.animate-orbit {
+  animation: orbit-spin 16s linear infinite;
+}
+
+.animate-counter-orbit {
+  animation: orbit-counter-spin 16s linear infinite;
+}
+

@@ -19,7 +19,7 @@ export default function DashboardPage() {
   const [apiKey, setApiKey] = useState<string>("");
 
   return (
-    <div className="min-h-screen bg-[#030712] text-white flex flex-col font-sans selection:bg-primary-500/30 selection:text-primary-500">
+    <div className="min-h-screen bg-[#09090B] text-[#F9FAFB] flex flex-col font-sans selection:bg-[#7C5CFC]/30 selection:text-[#7C5CFC]">
       {/* Header Navbar */}
       <Navbar
         activeRepoId={activeRepoId}
@@ -34,8 +34,8 @@ export default function DashboardPage() {
         <Sidebar activeTab={activeTab} onTabChange={setActiveTab} />
 
         {/* Dynamic Tab View Area */}
-        <main className="flex-1 overflow-y-auto bg-[#030712]/50">
-          <div className="max-w-[1600px] mx-auto">
+        <main className="flex-1 overflow-y-auto bg-[#09090B]">
+          <div className="w-full">
             {activeTab === "overview" && <OverviewView repoId={activeRepoId} />}
             {activeTab === "chat" && <ChatView repoId={activeRepoId} apiKey={apiKey} />}
             {activeTab === "graph" && <KnowledgeGraphView repoId={activeRepoId} />}

@@ -14,7 +14,7 @@ import { ObservabilityView } from "@/components/ObservabilityView";
 import { SAMPLE_REPOSITORIES } from "@/lib/engine/sample-repos";
 
 export default function DashboardPage() {
-  const [activeTab, setActiveTab] = useState<ModuleTab>("simulator");
+  const [activeTab, setActiveTab] = useState<ModuleTab>("overview");
   const [activeRepoId, setActiveRepoId] = useState<string>(SAMPLE_REPOSITORIES[0].id);
   const [apiKey, setApiKey] = useState<string>("");
 

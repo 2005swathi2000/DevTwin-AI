@@ -1,8 +1,27 @@
 "use client";
 
 import React, { useState } from "react";
-import Editor from "@monaco-editor/react";
-import { FileCode, Star, GitFork } from "lucide-react";
+import {
+  Sparkles,
+  ShieldAlert,
+  FileText,
+  FlaskConical,
+  TrendingUp,
+  Clock,
+  Zap,
+  ChevronRight,
+  CheckCircle2,
+  XCircle,
+  GitPullRequest,
+  Code2,
+  Database,
+  Server,
+  Box,
+  Layers,
+  FileCode,
+  ShieldCheck,
+  ArrowRight
+} from "lucide-react";
 import { SAMPLE_REPOSITORIES } from "@/lib/engine/sample-repos";
 
 interface OverviewViewProps {
@@ -10,107 +29,416 @@ interface OverviewViewProps {
 }
 
 export const OverviewView: React.FC<OverviewViewProps> = ({ repoId }) => {
-  const repo = SAMPLE_REPOSITORIES.find((r) => r.id === repoId) || SAMPLE_REPOSITORIES[0];
-  const [activeFilePath, setActiveFilePath] = useState(repo.files[1]?.path || repo.files[0]?.path);
+  const [selectedRepo, setSelectedRepo] = useState(repoId || SAMPLE_REPOSITORIES[0].id);
+  const [selectedFile, setSelectedFile] = useState("PaymentService.java");
+  const [selectedBranch, setSelectedBranch] = useState("main");
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
 
-  const activeFile = repo.files.find((f) => f.path === activeFilePath) || repo.files[0];
+  const handleRunAnalysis = () => {
+    setIsAnalyzing(true);
+    setTimeout(() => {
+      setIsAnalyzing(false);
+    }, 600);
+  };
 
   return (
-    <div className="px-8 py-6 max-w-[1600px] mx-auto space-y-6">
-      {/* Repository Banner Header */}
-      <div className="p-6 rounded-[18px] bg-[#111827] border border-white/[0.08] space-y-6 shadow-card">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-3">
-              <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-[#7C5CFC]/15 text-[#7C5CFC] border border-[#7C5CFC]/30">
-                {repo.language}
-              </span>
-              <h1 className="text-[28px] font-bold text-[#F9FAFB] tracking-tight">{repo.name}</h1>
-            </div>
-            <p className="text-[15px] text-[#9CA3AF] max-w-4xl leading-normal font-sans">{repo.description}</p>
-          </div>
-
-          <div className="flex items-center gap-4 text-xs font-mono">
-            <div className="flex items-center gap-2 text-[#F9FAFB] bg-[#09090B] px-3.5 py-2 rounded-[12px] border border-white/[0.08]">
-              <Star className="w-4 h-4 text-[#F59E0B]" />
-              <span>{repo.stars} stars</span>
-            </div>
-            <div className="flex items-center gap-2 text-[#F9FAFB] bg-[#09090B] px-3.5 py-2 rounded-[12px] border border-white/[0.08]">
-              <GitFork className="w-4 h-4 text-[#7C5CFC]" />
-              <span>{repo.forks} forks</span>
-            </div>
-          </div>
+    <div className="p-6 md:p-8 max-w-[1600px] mx-auto space-y-6 font-sans text-white">
+      {/* 1. GREETING HEADER */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center gap-2 text-white">
+            Good morning, Swathi! 👋
+          </h1>
+          <p className="text-sm text-[#9CA3AF] mt-1">
+            Let's analyze your codebase and predict what's next.
+          </p>
         </div>
 
-        {/* Statistics Metric Bar */}
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-4 pt-4 border-t border-white/[0.08] font-mono text-sm">
-          <div className="space-y-1">
-            <div className="text-[#6B7280] text-[11px] uppercase">Files</div>
-            <div className="text-xl font-bold text-[#F9FAFB]">{repo.graph.stats.totalFiles}</div>
+        {/* Active Twin Badge */}
+        <div className="flex items-center gap-3 bg-[#0d1020] border border-white/[0.08] px-4 py-2.5 rounded-2xl shrink-0 self-start sm:self-auto shadow-sm">
+          <div className="space-y-0.5 text-right">
+            <div className="text-xs font-semibold text-white flex items-center gap-1.5 justify-end">
+              <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
+              Active Twin
+            </div>
+            <div className="text-[11px] text-[#9CA3AF]">Last synced <span className="font-semibold text-white">2 min ago</span></div>
           </div>
-          <div className="space-y-1">
-            <div className="text-[#6B7280] text-[11px] uppercase">Classes</div>
-            <div className="text-xl font-bold text-[#F9FAFB]">{repo.graph.stats.totalClasses}</div>
-          </div>
-          <div className="space-y-1">
-            <div className="text-[#6B7280] text-[11px] uppercase">REST APIs</div>
-            <div className="text-xl font-bold text-[#F9FAFB]">{repo.graph.stats.totalAPIs}</div>
-          </div>
-          <div className="space-y-1">
-            <div className="text-[#6B7280] text-[11px] uppercase">DB Tables</div>
-            <div className="text-xl font-bold text-[#F9FAFB]">{repo.graph.stats.totalTables}</div>
-          </div>
-          <div className="space-y-1">
-            <div className="text-[#6B7280] text-[11px] uppercase">Lines of Code</div>
-            <div className="text-xl font-bold text-[#F9FAFB]">{repo.graph.stats.loc}</div>
-          </div>
-          <div className="space-y-1">
-            <div className="text-[#6B7280] text-[11px] uppercase">Health Score</div>
-            <div className="text-xl font-bold text-[#10B981]">{repo.graph.stats.healthScore}/100</div>
+          <div className="w-9 h-9 rounded-xl bg-[#6366F1]/20 border border-[#6366F1]/40 flex items-center justify-center text-[#818CF8]">
+            <Layers className="w-5 h-5" />
           </div>
         </div>
       </div>
 
-      {/* Codebase File Explorer & Monaco Editor Split (12-Column Grid) */}
-      <div className="grid grid-cols-12 gap-6 h-[540px]">
-        {/* Left: File Tree (4 Cols) */}
-        <div className="col-span-4 p-5 rounded-[18px] bg-[#111827] border border-white/[0.08] space-y-2 overflow-y-auto font-mono text-sm shadow-card">
-          <div className="text-xs text-[#6B7280] font-semibold uppercase tracking-wider mb-2">Indexed Source Files</div>
-          {repo.files.map((file) => (
+      {/* 2. TOP ANALYSIS INPUT CARD */}
+      <div className="p-6 rounded-3xl bg-[#0d1020] border border-white/[0.08] space-y-4 shadow-xl">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+          {/* Repository */}
+          <div className="lg:col-span-4 space-y-1.5">
+            <label className="text-xs font-semibold text-[#9CA3AF]">Repository</label>
+            <div className="bg-[#070913] border border-white/[0.1] px-4 py-2.5 rounded-xl flex items-center gap-2">
+              <select
+                value={selectedRepo}
+                onChange={(e) => setSelectedRepo(e.target.value)}
+                className="bg-transparent text-white text-xs font-semibold focus:outline-none w-full cursor-pointer truncate"
+              >
+                {SAMPLE_REPOSITORIES.map((r) => (
+                  <option key={r.id} value={r.id} className="bg-[#0d1020] text-white">
+                    DevTwin-AI-PaymentService
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Target File */}
+          <div className="lg:col-span-4 space-y-1.5">
+            <label className="text-xs font-semibold text-[#9CA3AF]">Target File</label>
+            <div className="bg-[#070913] border border-white/[0.1] px-4 py-2.5 rounded-xl flex items-center gap-2">
+              <FileCode className="w-3.5 h-3.5 text-[#818CF8] shrink-0" />
+              <select
+                value={selectedFile}
+                onChange={(e) => setSelectedFile(e.target.value)}
+                className="bg-transparent text-white text-xs font-semibold focus:outline-none w-full cursor-pointer truncate"
+              >
+                <option value="PaymentService.java" className="bg-[#0d1020] text-white">PaymentService.java</option>
+                <option value="PaymentController.java" className="bg-[#0d1020] text-white">PaymentController.java</option>
+                <option value="StripeService.java" className="bg-[#0d1020] text-white">StripeService.java</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Base Branch */}
+          <div className="lg:col-span-2 space-y-1.5">
+            <label className="text-xs font-semibold text-[#9CA3AF]">Base Branch (Optional)</label>
+            <div className="bg-[#070913] border border-white/[0.1] px-4 py-2.5 rounded-xl flex items-center gap-2">
+              <select
+                value={selectedBranch}
+                onChange={(e) => setSelectedBranch(e.target.value)}
+                className="bg-transparent text-white text-xs font-semibold focus:outline-none w-full cursor-pointer"
+              >
+                <option value="main" className="bg-[#0d1020] text-white">main</option>
+                <option value="develop" className="bg-[#0d1020] text-white">develop</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Analyze Impact Button */}
+          <div className="lg:col-span-2">
             <button
-              key={file.path}
-              onClick={() => setActiveFilePath(file.path)}
-              className={`w-full text-left p-2.5 rounded-[12px] transition-all flex items-center gap-2.5 truncate ${
-                activeFilePath === file.path
-                  ? "bg-[#7C5CFC]/15 text-[#7C5CFC] border border-[#7C5CFC]/30 font-semibold"
-                  : "text-[#9CA3AF] hover:text-[#F9FAFB] hover:bg-white/[0.04]"
-              }`}
+              onClick={handleRunAnalysis}
+              disabled={isAnalyzing}
+              className="w-full h-[42px] px-4 rounded-xl bg-[#6366F1] hover:bg-[#4F46E5] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-md shadow-[#6366F1]/20 cursor-pointer shrink-0"
             >
-              <FileCode className="w-4 h-4 shrink-0" />
-              <span className="truncate">{file.path.split("/").pop()}</span>
+              {isAnalyzing ? (
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <>
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Analyze Impact</span>
+                </>
+              )}
             </button>
-          ))}
+          </div>
         </div>
 
-        {/* Right: Monaco Editor Code Preview (8 Cols) */}
-        <div className="col-span-8 rounded-[18px] bg-[#111827] border border-white/[0.08] flex flex-col overflow-hidden shadow-card">
-          <div className="p-3.5 border-b border-white/[0.08] bg-[#09090B] text-xs font-mono text-[#9CA3AF] flex items-center justify-between">
-            <span className="text-[#F9FAFB] font-semibold text-sm">{activeFile.path}</span>
-            <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#111827] border border-white/[0.08] text-[#6B7280] font-mono">
-              {activeFile.language}
-            </span>
+        <div className="flex items-center gap-2 text-xs text-[#9CA3AF] pt-1">
+          <ShieldCheck className="w-4 h-4 text-[#818CF8]" />
+          <span>AI will analyze code changes and predict potential impacts</span>
+        </div>
+      </div>
+
+      {/* 3. METRIC CARDS ROW (4 CARDS) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {/* Card 1: Risk Level */}
+        <div className="p-5 rounded-3xl bg-[#0d1020] border border-white/[0.08] flex items-center gap-4 shadow-md hover:border-[#6366F1]/40 transition-all">
+          <div className="w-12 h-12 rounded-2xl bg-[#EF4444]/15 border border-[#EF4444]/30 flex items-center justify-center text-[#EF4444] shrink-0">
+            <ShieldAlert className="w-6 h-6" />
           </div>
-          <div className="flex-1">
-            <Editor
-              height="100%"
-              language={activeFile.language}
-              theme="vs-dark"
-              value={activeFile.content}
-              options={{ readOnly: true, minimap: { enabled: false }, fontSize: 14, lineHeight: 24 }}
-            />
+          <div className="space-y-0.5">
+            <div className="text-xs font-medium text-[#9CA3AF]">Risk Level</div>
+            <div className="flex items-center gap-2">
+              <span className="text-2xl font-extrabold text-white">High</span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EF4444]/20 text-[#EF4444] border border-[#EF4444]/30">
+                90%
+              </span>
+            </div>
+            <div className="text-[11px] text-[#9CA3AF]">High chance of impact</div>
           </div>
+        </div>
+
+        {/* Card 2: Files Impacted */}
+        <div className="p-5 rounded-3xl bg-[#0d1020] border border-white/[0.08] flex items-center gap-4 shadow-md hover:border-[#6366F1]/40 transition-all">
+          <div className="w-12 h-12 rounded-2xl bg-[#6366F1]/15 border border-[#6366F1]/30 flex items-center justify-center text-[#818CF8] shrink-0">
+            <FileText className="w-6 h-6" />
+          </div>
+          <div className="space-y-0.5">
+            <div className="text-xs font-medium text-[#9CA3AF]">Files Impacted</div>
+            <div className="text-2xl font-extrabold text-white">12</div>
+            <div className="text-[11px] text-[#9CA3AF]">5 direct • 7 indirect</div>
+          </div>
+        </div>
+
+        {/* Card 3: Tests Affected */}
+        <div className="p-5 rounded-3xl bg-[#0d1020] border border-white/[0.08] flex items-center gap-4 shadow-md hover:border-[#6366F1]/40 transition-all">
+          <div className="w-12 h-12 rounded-2xl bg-[#F59E0B]/15 border border-[#F59E0B]/30 flex items-center justify-center text-[#F59E0B] shrink-0">
+            <FlaskConical className="w-6 h-6" />
+          </div>
+          <div className="space-y-0.5">
+            <div className="text-xs font-medium text-[#9CA3AF]">Tests Affected</div>
+            <div className="text-2xl font-extrabold text-white">18</div>
+            <div className="text-[11px] text-[#9CA3AF]">12 failing • 6 flaky</div>
+          </div>
+        </div>
+
+        {/* Card 4: Build Confidence */}
+        <div className="p-5 rounded-3xl bg-[#0d1020] border border-white/[0.08] flex items-center gap-4 shadow-md hover:border-[#6366F1]/40 transition-all">
+          <div className="w-12 h-12 rounded-2xl bg-[#10B981]/15 border border-[#10B981]/30 flex items-center justify-center text-[#10B981] shrink-0">
+            <TrendingUp className="w-6 h-6" />
+          </div>
+          <div className="space-y-0.5">
+            <div className="text-xs font-medium text-[#9CA3AF]">Build Confidence</div>
+            <div className="text-2xl font-extrabold text-white">91%</div>
+            <div className="text-[11px] text-[#9CA3AF]">Likely to fail</div>
+          </div>
+        </div>
+      </div>
+
+      {/* 4. THREE-COLUMN SECTION (AI IMPACT SUMMARY | RECENT ACTIVITY | QUICK ACTIONS) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left Column (6 Cols): AI Impact Summary */}
+        <div className="lg:col-span-6 p-6 rounded-3xl bg-[#0d1020] border border-white/[0.08] flex flex-col justify-between space-y-6 shadow-xl">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-white flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#818CF8]" />
+                AI Impact Summary
+              </h3>
+              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#6366F1]/15 text-[#818CF8] border border-[#6366F1]/30">
+                Generated by AI
+              </span>
+            </div>
+
+            <p className="text-xs text-[#9CA3AF] leading-relaxed">
+              Changing <span className="font-semibold text-white">PaymentService.java</span> will likely impact the payment flow and related services.
+            </p>
+
+            {/* Top Affected Components + Circular Network Graphic */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-2">
+              {/* Left Affected List */}
+              <div className="space-y-2.5">
+                <div className="text-xs font-semibold text-[#9CA3AF]">Top Affected Components</div>
+
+                <div className="p-2.5 rounded-xl bg-[#070913] border border-white/[0.08] flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-2">
+                    <Code2 className="w-3.5 h-3.5 text-[#818CF8]" />
+                    <span className="font-medium text-white">PaymentController</span>
+                  </div>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#EF4444]/20 text-[#EF4444]">
+                    High Impact
+                  </span>
+                </div>
+
+                <div className="p-2.5 rounded-xl bg-[#070913] border border-white/[0.08] flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-2">
+                    <Database className="w-3.5 h-3.5 text-[#818CF8]" />
+                    <span className="font-medium text-white">PaymentRepository</span>
+                  </div>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#EF4444]/20 text-[#EF4444]">
+                    High Impact
+                  </span>
+                </div>
+
+                <div className="p-2.5 rounded-xl bg-[#070913] border border-white/[0.08] flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-2">
+                    <Server className="w-3.5 h-3.5 text-[#818CF8]" />
+                    <span className="font-medium text-white">StripeService</span>
+                  </div>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#F59E0B]/20 text-[#F59E0B]">
+                    Medium Impact
+                  </span>
+                </div>
+              </div>
+
+              {/* Right Orbit Diagram */}
+              <div className="flex items-center justify-center p-4">
+                <div className="relative w-36 h-36 flex items-center justify-center">
+                  <div className="absolute inset-0 rounded-full border border-dashed border-[#6366F1]/30 animate-spin-slow" />
+                  <div className="w-12 h-12 rounded-2xl bg-[#6366F1] flex items-center justify-center text-white font-mono font-bold shadow-lg shadow-[#6366F1]/40 z-10 text-xs">
+                    &lt;/&gt;
+                  </div>
+                  {/* Orbiting Satellite Nodes */}
+                  <div className="absolute top-1 left-12 w-6 h-6 rounded-lg bg-[#0d1020] border border-[#6366F1]/50 flex items-center justify-center text-[#818CF8]">
+                    <Database className="w-3 h-3" />
+                  </div>
+                  <div className="absolute top-10 right-0 w-6 h-6 rounded-lg bg-[#0d1020] border border-[#6366F1]/50 flex items-center justify-center text-[#818CF8]">
+                    <Box className="w-3 h-3" />
+                  </div>
+                  <div className="absolute bottom-10 right-0 w-6 h-6 rounded-lg bg-[#0d1020] border border-[#6366F1]/50 flex items-center justify-center text-[#818CF8]">
+                    <Server className="w-3 h-3" />
+                  </div>
+                  <div className="absolute bottom-1 left-12 w-6 h-6 rounded-lg bg-[#0d1020] border border-[#6366F1]/50 flex items-center justify-center text-[#818CF8]">
+                    <Code2 className="w-3 h-3" />
+                  </div>
+                  <div className="absolute bottom-10 left-0 w-6 h-6 rounded-lg bg-[#0d1020] border border-[#6366F1]/50 flex items-center justify-center text-[#818CF8]">
+                    <Layers className="w-3 h-3" />
+                  </div>
+                  <div className="absolute top-10 left-0 w-6 h-6 rounded-lg bg-[#0d1020] border border-[#6366F1]/50 flex items-center justify-center text-[#818CF8]">
+                    <FileText className="w-3 h-3" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button className="text-xs font-semibold text-[#818CF8] hover:text-white flex items-center gap-1 transition-all pt-2">
+            <span>View full impact analysis</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* Center Column (3 Cols): Recent Activity */}
+        <div className="lg:col-span-3 p-6 rounded-3xl bg-[#0d1020] border border-white/[0.08] flex flex-col justify-between space-y-4 shadow-xl">
+          <div className="space-y-4">
+            <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <Clock className="w-4 h-4 text-[#818CF8]" />
+              Recent Activity
+            </h3>
+
+            <div className="space-y-3">
+              <div className="flex items-start gap-3 text-xs">
+                <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <div className="font-semibold text-white">Code analysis completed</div>
+                  <div className="text-[11px] text-[#9CA3AF]">2 min ago</div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 text-xs">
+                <XCircle className="w-4 h-4 text-[#EF4444] shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <div className="font-semibold text-white">18 tests failed</div>
+                  <div className="text-[11px] text-[#9CA3AF]">5 min ago</div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 text-xs">
+                <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <div className="font-semibold text-white">Dependency scan completed</div>
+                  <div className="text-[11px] text-[#9CA3AF]">15 min ago</div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 text-xs">
+                <GitPullRequest className="w-4 h-4 text-[#818CF8] shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <div className="font-semibold text-white">Pull request #142 updated</div>
+                  <div className="text-[11px] text-[#9CA3AF]">1 hour ago</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button className="text-xs font-semibold text-[#818CF8] hover:text-white flex items-center gap-1 transition-all pt-2">
+            <span>View all activity</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* Right Column (3 Cols): Quick Actions */}
+        <div className="lg:col-span-3 p-6 rounded-3xl bg-[#0d1020] border border-white/[0.08] flex flex-col justify-between space-y-4 shadow-xl">
+          <div className="space-y-4">
+            <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <Zap className="w-4 h-4 text-[#818CF8]" />
+              Quick Actions
+            </h3>
+
+            <div className="space-y-2 text-xs">
+              <button className="w-full p-2.5 rounded-xl bg-[#070913] hover:bg-white/[0.05] border border-white/[0.08] flex items-center justify-between text-white font-medium transition-all">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-3.5 h-3.5 text-[#818CF8]" />
+                  <span>AI Code Review</span>
+                </div>
+                <ChevronRight className="w-3.5 h-3.5 text-[#6B7280]" />
+              </button>
+
+              <button className="w-full p-2.5 rounded-xl bg-[#070913] hover:bg-white/[0.05] border border-white/[0.08] flex items-center justify-between text-white font-medium transition-all">
+                <div className="flex items-center gap-2">
+                  <FlaskConical className="w-3.5 h-3.5 text-[#818CF8]" />
+                  <span>Generate Unit Tests</span>
+                </div>
+                <ChevronRight className="w-3.5 h-3.5 text-[#6B7280]" />
+              </button>
+
+              <button className="w-full p-2.5 rounded-xl bg-[#070913] hover:bg-white/[0.05] border border-white/[0.08] flex items-center justify-between text-white font-medium transition-all">
+                <div className="flex items-center gap-2">
+                  <FileText className="w-3.5 h-3.5 text-[#818CF8]" />
+                  <span>Explain This Code</span>
+                </div>
+                <ChevronRight className="w-3.5 h-3.5 text-[#6B7280]" />
+              </button>
+
+              <button className="w-full p-2.5 rounded-xl bg-[#070913] hover:bg-white/[0.05] border border-white/[0.08] flex items-center justify-between text-white font-medium transition-all">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#818CF8]" />
+                  <span>Find Security Issues</span>
+                </div>
+                <ChevronRight className="w-3.5 h-3.5 text-[#6B7280]" />
+              </button>
+
+              <button className="w-full p-2.5 rounded-xl bg-[#070913] hover:bg-white/[0.05] border border-white/[0.08] flex items-center justify-between text-white font-medium transition-all">
+                <div className="flex items-center gap-2">
+                  <Layers className="w-3.5 h-3.5 text-[#818CF8]" />
+                  <span>View Architecture</span>
+                </div>
+                <ChevronRight className="w-3.5 h-3.5 text-[#6B7280]" />
+              </button>
+            </div>
+          </div>
+
+          <button className="text-xs font-semibold text-[#818CF8] hover:text-white flex items-center gap-1 transition-all pt-2">
+            <span>Explore all actions</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* 5. BOTTOM METRIC BAR (REPOSITORY HEALTH & QUALITY) */}
+      <div className="p-5 rounded-3xl bg-[#0d1020] border border-white/[0.08] grid grid-cols-2 md:grid-cols-4 gap-4 items-center text-xs shadow-lg">
+        {/* Repository Health */}
+        <div className="flex items-center gap-3">
+          <span className="text-[#9CA3AF]">Repository Health</span>
+          <span className="px-2.5 py-0.5 rounded-full font-bold bg-[#10B981]/20 text-[#10B981] border border-[#10B981]/30">
+            Good
+          </span>
+        </div>
+
+        {/* Test Coverage */}
+        <div className="flex items-center gap-3">
+          <span className="text-[#9CA3AF]">Test Coverage</span>
+          <span className="font-bold text-white">78%</span>
+          <div className="w-24 bg-[#070913] h-1.5 rounded-full overflow-hidden border border-white/[0.08]">
+            <div className="bg-[#10B981] h-full w-[78%] rounded-full" />
+          </div>
+        </div>
+
+        {/* Code Quality */}
+        <div className="flex items-center gap-3">
+          <span className="text-[#9CA3AF]">Code Quality</span>
+          <span className="w-6 h-6 rounded-full bg-[#10B981]/20 text-[#10B981] border border-[#10B981]/30 flex items-center justify-center font-bold">
+            A
+          </span>
+        </div>
+
+        {/* Technical Debt */}
+        <div className="flex items-center gap-3">
+          <span className="text-[#9CA3AF]">Technical Debt</span>
+          <span className="px-2.5 py-0.5 rounded-full font-bold bg-[#10B981]/20 text-[#10B981] border border-[#10B981]/30">
+            Low
+          </span>
         </div>
       </div>
     </div>
   );
 };
+

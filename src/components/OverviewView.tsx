@@ -24,12 +24,14 @@ import {
 } from "lucide-react";
 import { SAMPLE_REPOSITORIES } from "@/lib/engine/sample-repos";
 import { analyzeSoftwareImpact } from "@/lib/engine/impact-analyzer";
+import { ModuleTab } from "@/components/Sidebar";
 
 interface OverviewViewProps {
   repoId: string;
+  onNavigateTab?: (tab: ModuleTab) => void;
 }
 
-export const OverviewView: React.FC<OverviewViewProps> = ({ repoId }) => {
+export const OverviewView: React.FC<OverviewViewProps> = ({ repoId, onNavigateTab }) => {
   const [selectedRepoId, setSelectedRepoId] = useState(repoId || SAMPLE_REPOSITORIES[0].id);
   const repo = SAMPLE_REPOSITORIES.find((r) => r.id === selectedRepoId) || SAMPLE_REPOSITORIES[0];
   
@@ -53,6 +55,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId }) => {
     setIsAnalyzing(true);
     setTimeout(() => {
       setIsAnalyzing(false);
+      onNavigateTab?.("simulator");
     }, 450);
   };
 
@@ -171,7 +174,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId }) => {
       {/* 3. METRIC CARDS ROW (REAL AST COUNTS) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {/* Card 1: Risk Level */}
-        <div className="p-5 rounded-3xl bg-[#0d1020] border border-white/[0.08] flex items-center gap-4 shadow-md hover:border-[#6366F1]/40 transition-all">
+        <div
+          onClick={() => onNavigateTab?.("simulator")}
+          className="p-5 rounded-3xl bg-[#0d1020] border border-white/[0.08] flex items-center gap-4 shadow-md hover:border-[#6366F1]/40 transition-all cursor-pointer"
+        >
           <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
             impactResult.riskLevel === "CRITICAL" || impactResult.riskLevel === "HIGH"
               ? "bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444]"
@@ -202,7 +208,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId }) => {
         </div>
 
         {/* Card 2: Files Impacted */}
-        <div className="p-5 rounded-3xl bg-[#0d1020] border border-white/[0.08] flex items-center gap-4 shadow-md hover:border-[#6366F1]/40 transition-all">
+        <div
+          onClick={() => onNavigateTab?.("graph")}
+          className="p-5 rounded-3xl bg-[#0d1020] border border-white/[0.08] flex items-center gap-4 shadow-md hover:border-[#6366F1]/40 transition-all cursor-pointer"
+        >
           <div className="w-12 h-12 rounded-2xl bg-[#6366F1]/15 border border-[#6366F1]/30 flex items-center justify-center text-[#818CF8] shrink-0">
             <FileText className="w-6 h-6" />
           </div>
@@ -218,7 +227,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId }) => {
         </div>
 
         {/* Card 3: Tests Affected */}
-        <div className="p-5 rounded-3xl bg-[#0d1020] border border-white/[0.08] flex items-center gap-4 shadow-md hover:border-[#6366F1]/40 transition-all">
+        <div
+          onClick={() => onNavigateTab?.("testgen")}
+          className="p-5 rounded-3xl bg-[#0d1020] border border-white/[0.08] flex items-center gap-4 shadow-md hover:border-[#6366F1]/40 transition-all cursor-pointer"
+        >
           <div className="w-12 h-12 rounded-2xl bg-[#F59E0B]/15 border border-[#F59E0B]/30 flex items-center justify-center text-[#F59E0B] shrink-0">
             <FlaskConical className="w-6 h-6" />
           </div>
@@ -232,7 +244,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId }) => {
         </div>
 
         {/* Card 4: Build Confidence */}
-        <div className="p-5 rounded-3xl bg-[#0d1020] border border-white/[0.08] flex items-center gap-4 shadow-md hover:border-[#6366F1]/40 transition-all">
+        <div
+          onClick={() => onNavigateTab?.("scorecard")}
+          className="p-5 rounded-3xl bg-[#0d1020] border border-white/[0.08] flex items-center gap-4 shadow-md hover:border-[#6366F1]/40 transition-all cursor-pointer"
+        >
           <div className="w-12 h-12 rounded-2xl bg-[#10B981]/15 border border-[#10B981]/30 flex items-center justify-center text-[#10B981] shrink-0">
             <TrendingUp className="w-6 h-6" />
           </div>
@@ -300,7 +315,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId }) => {
 
               {/* Right Orbit Diagram */}
               <div className="flex items-center justify-center p-4">
-                <div className="relative w-36 h-36 flex items-center justify-center">
+                <div className="relative w-36 h-36 flex items-center justify-center cursor-pointer" onClick={() => onNavigateTab?.("graph")}>
                   {/* Orbit Ring */}
                   <div className="absolute inset-0 rounded-full border border-dashed border-[#6366F1]/40 animate-orbit" />
 
@@ -352,7 +367,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId }) => {
             </div>
           </div>
 
-          <button className="text-xs font-semibold text-[#818CF8] hover:text-white flex items-center gap-1 transition-all pt-2">
+          <button
+            onClick={() => onNavigateTab?.("simulator")}
+            className="text-xs font-semibold text-[#818CF8] hover:text-white flex items-center gap-1 transition-all pt-2 cursor-pointer"
+          >
             <span>View full impact analysis</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
@@ -401,13 +419,16 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId }) => {
             </div>
           </div>
 
-          <button className="text-xs font-semibold text-[#818CF8] hover:text-white flex items-center gap-1 transition-all pt-2">
+          <button
+            onClick={() => onNavigateTab?.("pr-review")}
+            className="text-xs font-semibold text-[#818CF8] hover:text-white flex items-center gap-1 transition-all pt-2 cursor-pointer"
+          >
             <span>View all activity</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        {/* Right Column (3 Cols): Quick Actions */}
+        {/* Right Column (3 Cols): Quick Actions (Navigates to dedicated pages) */}
         <div className="lg:col-span-3 p-6 rounded-3xl bg-[#0d1020] border border-white/[0.08] flex flex-col justify-between space-y-4 shadow-xl">
           <div className="space-y-4">
             <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -416,7 +437,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId }) => {
             </h3>
 
             <div className="space-y-2 text-xs">
-              <button className="w-full p-2.5 rounded-xl bg-[#070913] hover:bg-white/[0.05] border border-white/[0.08] flex items-center justify-between text-white font-medium transition-all">
+              <button
+                onClick={() => onNavigateTab?.("pr-review")}
+                className="w-full p-2.5 rounded-xl bg-[#070913] hover:bg-white/[0.05] border border-white/[0.08] flex items-center justify-between text-white font-medium transition-all cursor-pointer"
+              >
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-3.5 h-3.5 text-[#818CF8]" />
                   <span>AI Code Review</span>
@@ -424,7 +448,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId }) => {
                 <ChevronRight className="w-3.5 h-3.5 text-[#6B7280]" />
               </button>
 
-              <button className="w-full p-2.5 rounded-xl bg-[#070913] hover:bg-white/[0.05] border border-white/[0.08] flex items-center justify-between text-white font-medium transition-all">
+              <button
+                onClick={() => onNavigateTab?.("testgen")}
+                className="w-full p-2.5 rounded-xl bg-[#070913] hover:bg-white/[0.05] border border-white/[0.08] flex items-center justify-between text-white font-medium transition-all cursor-pointer"
+              >
                 <div className="flex items-center gap-2">
                   <FlaskConical className="w-3.5 h-3.5 text-[#818CF8]" />
                   <span>Generate Unit Tests</span>
@@ -432,7 +459,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId }) => {
                 <ChevronRight className="w-3.5 h-3.5 text-[#6B7280]" />
               </button>
 
-              <button className="w-full p-2.5 rounded-xl bg-[#070913] hover:bg-white/[0.05] border border-white/[0.08] flex items-center justify-between text-white font-medium transition-all">
+              <button
+                onClick={() => onNavigateTab?.("chat")}
+                className="w-full p-2.5 rounded-xl bg-[#070913] hover:bg-white/[0.05] border border-white/[0.08] flex items-center justify-between text-white font-medium transition-all cursor-pointer"
+              >
                 <div className="flex items-center gap-2">
                   <FileText className="w-3.5 h-3.5 text-[#818CF8]" />
                   <span>Explain This Code</span>
@@ -440,7 +470,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId }) => {
                 <ChevronRight className="w-3.5 h-3.5 text-[#6B7280]" />
               </button>
 
-              <button className="w-full p-2.5 rounded-xl bg-[#070913] hover:bg-white/[0.05] border border-white/[0.08] flex items-center justify-between text-white font-medium transition-all">
+              <button
+                onClick={() => onNavigateTab?.("scorecard")}
+                className="w-full p-2.5 rounded-xl bg-[#070913] hover:bg-white/[0.05] border border-white/[0.08] flex items-center justify-between text-white font-medium transition-all cursor-pointer"
+              >
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#818CF8]" />
                   <span>Find Security Issues</span>
@@ -448,7 +481,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId }) => {
                 <ChevronRight className="w-3.5 h-3.5 text-[#6B7280]" />
               </button>
 
-              <button className="w-full p-2.5 rounded-xl bg-[#070913] hover:bg-white/[0.05] border border-white/[0.08] flex items-center justify-between text-white font-medium transition-all">
+              <button
+                onClick={() => onNavigateTab?.("graph")}
+                className="w-full p-2.5 rounded-xl bg-[#070913] hover:bg-white/[0.05] border border-white/[0.08] flex items-center justify-between text-white font-medium transition-all cursor-pointer"
+              >
                 <div className="flex items-center gap-2">
                   <Layers className="w-3.5 h-3.5 text-[#818CF8]" />
                   <span>View Architecture</span>
@@ -458,7 +494,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId }) => {
             </div>
           </div>
 
-          <button className="text-xs font-semibold text-[#818CF8] hover:text-white flex items-center gap-1 transition-all pt-2">
+          <button
+            onClick={() => onNavigateTab?.("chat")}
+            className="text-xs font-semibold text-[#818CF8] hover:text-white flex items-center gap-1 transition-all pt-2 cursor-pointer"
+          >
             <span>Explore all actions</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
@@ -503,5 +542,6 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId }) => {
     </div>
   );
 };
+
 
 

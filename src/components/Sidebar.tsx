@@ -1,28 +1,26 @@
-"use client";
-
-import React, { useState } from "react";
+import React from "react";
 import {
   Home,
   Zap,
   Bot,
   GitGraph,
-  Code2,
-  ChevronRight,
+  FlaskConical,
+  GitPullRequest,
+  ShieldCheck,
   Settings,
   HelpCircle,
   Sparkles,
-  Cpu,
-  Layers
 } from "lucide-react";
 
 export type ModuleTab =
   | "overview"
   | "simulator"
   | "chat"
-  | "graph"
+  | "pr-review"
   | "testgen"
-  | "more"
-  | "settings"
+  | "scorecard"
+  | "graph"
+  | "observability"
   | "help";
 
 interface SidebarProps {
@@ -35,13 +33,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
     { id: "overview" as ModuleTab, label: "Home", icon: Home },
     { id: "simulator" as ModuleTab, label: "Analyze", icon: Zap },
     { id: "chat" as ModuleTab, label: "AI Assistant", icon: Bot },
+    { id: "pr-review" as ModuleTab, label: "Code Review", icon: GitPullRequest },
+    { id: "testgen" as ModuleTab, label: "Unit Tests", icon: FlaskConical },
+    { id: "scorecard" as ModuleTab, label: "Security", icon: ShieldCheck },
     { id: "graph" as ModuleTab, label: "Architecture", icon: GitGraph },
-    { id: "testgen" as ModuleTab, label: "Tests", icon: Code2 },
-    { id: "more" as ModuleTab, label: "More", icon: ChevronRight, isExpandable: true },
   ];
 
   const secondaryNavItems = [
-    { id: "settings" as ModuleTab, label: "Settings", icon: Settings },
+    { id: "observability" as ModuleTab, label: "Settings", icon: Settings },
     { id: "help" as ModuleTab, label: "Help & Docs", icon: HelpCircle },
   ];
 
@@ -57,7 +56,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
               <button
                 key={item.id}
                 onClick={() => onTabChange(item.id)}
-                className={`w-full h-11 flex items-center justify-between px-3.5 rounded-xl text-sm font-medium transition-all duration-150 ${
+                className={`w-full h-11 flex items-center px-3.5 rounded-xl text-sm font-medium transition-all duration-150 cursor-pointer ${
                   isActive
                     ? "bg-[#6366F1] text-white font-semibold shadow-md shadow-[#6366F1]/30"
                     : "text-[#9CA3AF] hover:text-white hover:bg-white/[0.05]"
@@ -67,9 +66,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
                   <Icon className={`w-4 h-4 ${isActive ? "text-white" : "text-[#9CA3AF]"}`} />
                   <span>{item.label}</span>
                 </div>
-                {item.isExpandable && (
-                  <ChevronRight className="w-4 h-4 text-[#6B7280]" />
-                )}
               </button>
             );
           })}
@@ -86,7 +82,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
               <button
                 key={item.id}
                 onClick={() => onTabChange(item.id)}
-                className={`w-full h-11 flex items-center gap-3 px-3.5 rounded-xl text-sm font-medium transition-all duration-150 ${
+                className={`w-full h-11 flex items-center gap-3 px-3.5 rounded-xl text-sm font-medium transition-all duration-150 cursor-pointer ${
                   isActive
                     ? "bg-[#6366F1] text-white font-semibold"
                     : "text-[#9CA3AF] hover:text-white hover:bg-white/[0.05]"

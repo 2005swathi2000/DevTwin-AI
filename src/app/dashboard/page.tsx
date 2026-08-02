@@ -36,7 +36,7 @@ export default function DashboardPage() {
         {/* Dynamic Tab View Area */}
         <main className="flex-1 overflow-y-auto bg-[#09090B]">
           <div className="w-full">
-            {activeTab === "overview" && <OverviewView repoId={activeRepoId} />}
+            {activeTab === "overview" && <OverviewView repoId={activeRepoId} onNavigateTab={setActiveTab} />}
             {activeTab === "chat" && <ChatView repoId={activeRepoId} apiKey={apiKey} />}
             {activeTab === "graph" && <KnowledgeGraphView repoId={activeRepoId} />}
             {activeTab === "simulator" && <ImpactSimulatorView repoId={activeRepoId} />}

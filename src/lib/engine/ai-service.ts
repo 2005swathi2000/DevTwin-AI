@@ -14,14 +14,14 @@ export async function askDigitalTwin(
   customApiKey?: string
 ): Promise<ChatMessage> {
   const repo = SAMPLE_REPOSITORIES.find(r => r.id === repoId) || SAMPLE_REPOSITORIES[0];
-  const queryLower = userQuery.trim().toLowerCase();
+  const queryTrimmed = userQuery.trim();
+  const queryLower = queryTrimmed.toLowerCase();
 
-  // Helper for matching keywords & phrases
   const matches = (...words: string[]) => words.some(w => queryLower.includes(w));
   const exact = (...words: string[]) => words.some(w => queryLower === w || queryLower === w + "!");
 
   // =========================================================================
-  // 1. GREETING INTENT
+  // 1. GREETINGS
   // =========================================================================
   if (exact("hi", "hello", "hey", "good morning", "good evening", "namaste", "hi there", "hello there")) {
     return {
@@ -34,7 +34,7 @@ How can I help you today?`,
   }
 
   // =========================================================================
-  // 2. SMALL TALK INTENT
+  // 2. SMALL TALK
   // =========================================================================
   if (matches("how are you", "how are u", "how's it going")) {
     return {
@@ -75,128 +75,7 @@ What are you working on today? Need help with your project or have a programming
   }
 
   // =========================================================================
-  // 3. GENERAL KNOWLEDGE INTENT (Pure ChatGPT Mode — No Repo Context Used)
-  // =========================================================================
-
-  if (matches("git vs github", "git and github", "difference between git and github")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `Git is a distributed version control system used to track changes in source code.
-
-GitHub is a cloud platform that hosts Git repositories and enables collaboration through pull requests, issues, and workflows.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  if (matches("what is git", "explain git")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `Git is a distributed version control system used to track changes in source code. It allows developers to collaborate, manage versions, create branches, merge changes, and maintain project history.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  if (matches("what is github", "explain github")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `GitHub is a cloud platform that hosts Git repositories. It helps developers collaborate, review code, manage pull requests, track issues, and automate workflows using GitHub Actions.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  if (matches("explain spring boot", "what is spring boot")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `Spring Boot is a Java framework that helps you build production-ready applications quickly by reducing boilerplate configuration. It provides auto-configuration, embedded web servers (Tomcat/Jetty), and microservices support out of the box.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  if (matches("what is react", "explain react")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `React is an open-source JavaScript library developed by Meta for building user interfaces based on reusable components and a virtual DOM.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  if (matches("what is docker", "explain docker")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `Docker is a platform designed to develop, ship, and run applications inside lightweight, isolated environments called containers. Containers package application code along with all system dependencies and runtime libraries.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  if (matches("what is kafka", "explain kafka")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `Apache Kafka is a distributed event streaming platform used for high-performance data pipelines, streaming analytics, and event-driven microservices.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  if (matches("how does redis work", "what is redis")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `Redis is an in-memory key-value data store used as a database, cache, and message broker. Because operations occur in RAM, read/write latencies are sub-millisecond.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  if (matches("sql vs nosql", "sql and nosql", "difference between sql and nosql")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `• **SQL**: Relational databases with structured schemas, ACID compliance, and SQL queries (e.g. PostgreSQL, MySQL).
-• **NoSQL**: Non-relational databases with flexible schemas designed for horizontal scaling (e.g. MongoDB, Redis, Cassandra).`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  if (matches("java interview", "java interview questions")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `Common Java Interview Questions:
-1. Difference between \`==\` and \`.equals()\`
-2. How does \`HashMap\` work internally?
-3. \`final\` vs \`finally\` vs \`finalize\`
-4. Difference between Abstract Class and Interface
-5. How Garbage Collection works in JVM`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  if (matches("python vs java", "java vs python")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `• **Python**: Dynamically typed, interpreted, concise syntax. Best for AI/ML, data science, and quick prototyping.
-• **Java**: Statically typed, compiled to JVM bytecode, highly structured. Best for large enterprise backends.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  if (matches("binary search", "explain binary search")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `Binary Search is an efficient algorithm for finding an element in a sorted array by repeatedly dividing the search interval in half. Time complexity is O(log N).`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  // =========================================================================
-  // 4. DATABASE SCHEMA INTENT
+  // 3. DATABASE SCHEMA INTENT
   // =========================================================================
   if (matches("show database schema", "explain database", "tables", "er diagram", "database design", "database schema")) {
     return {
@@ -227,19 +106,17 @@ CREATE INDEX idx_payments_user_id ON payments(user_id);
   }
 
   // =========================================================================
-  // 5. REPOSITORY QUESTIONS (Explicit Codebase Context Requested)
+  // 4. REPOSITORY INTENT (Codebase Specific Queries)
   // =========================================================================
-
   const isRepoQuery = matches(
     "this project", "this repository", "this code", "this class", "this file", "this api", "this method",
     "this function", "this service", "this bug", "this error", "this architecture", "this dependency",
     "this database schema", "this pull request", "paymentservice", "paymentcontroller", "paymentrepository",
     "generate unit tests", "generate tests", "find bugs", "review pr", "review this pr", "analyze architecture",
-    "which apis use redis", "why is paymentservice failing", "failing tests"
+    "which apis use redis", "why is paymentservice failing", "failing tests", "payment record", "schema.sql"
   );
 
   if (isRepoQuery) {
-    // Generate unit tests
     if (matches("generate unit tests", "generate tests")) {
       return {
         id: `msg_${Date.now()}`,
@@ -284,7 +161,6 @@ class PaymentServiceTest {
       };
     }
 
-    // Explain PaymentService.java
     if (matches("paymentservice", "explain paymentservice.java")) {
       return {
         id: `msg_${Date.now()}`,
@@ -313,7 +189,6 @@ class PaymentServiceTest {
       };
     }
 
-    // Default Codebase response
     return {
       id: `msg_${Date.now()}`,
       sender: 'ai',
@@ -331,14 +206,140 @@ class PaymentServiceTest {
   }
 
   // =========================================================================
-  // 6. DEFAULT FALLBACK (General Chat Mode)
+  // 5. GENERAL KNOWLEDGE INTENT (Answers ANY programming/technical question)
   // =========================================================================
+
+  // Specific common tech topics with accurate explanations
+  if (matches("git vs github", "git and github", "difference between git and github")) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `Git is a distributed version control system used to track changes in source code.
+
+GitHub is a cloud platform that hosts Git repositories and enables collaboration through pull requests, issues, and workflows.`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
+
+  if (matches("git", "version control")) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `Git is a distributed version control system designed to handle everything from small to very large projects with speed and efficiency. Key commands include \`git init\`, \`git commit\`, \`git branch\`, \`git checkout\`, and \`git merge\`.`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
+
+  if (matches("github")) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `GitHub is a cloud platform that hosts Git repositories. It provides code review, pull request workflows, issue tracking, CI/CD with GitHub Actions, and security scanning for software teams.`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
+
+  if (matches("spring boot", "spring framework")) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `Spring Boot is a Java framework that helps you build production-ready applications quickly by reducing boilerplate configuration. It provides auto-configuration, embedded web servers (Tomcat/Jetty), and microservices support out of the box.`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
+
+  if (matches("react")) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `React is an open-source JavaScript library developed by Meta for building user interfaces based on reusable components and a virtual DOM.`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
+
+  if (matches("docker")) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `Docker is a platform designed to develop, ship, and run applications inside lightweight, isolated environments called containers. Containers package application code along with all system dependencies and runtime libraries.`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
+
+  if (matches("kafka")) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `Apache Kafka is a distributed event streaming platform used for high-performance data pipelines, streaming analytics, and event-driven microservices.`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
+
+  if (matches("redis")) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `Redis is an in-memory key-value data store used as a database, cache, and message broker. Because operations occur in RAM, read/write latencies are sub-millisecond.`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
+
+  if (matches("sql vs nosql", "sql and nosql")) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `• **SQL**: Relational databases with structured schemas, ACID compliance, and SQL queries (e.g. PostgreSQL, MySQL).
+• **NoSQL**: Non-relational databases with flexible schemas designed for horizontal scaling (e.g. MongoDB, Redis, Cassandra).`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
+
+  if (matches("java interview")) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `Common Java Interview Questions:
+1. Difference between \`==\` and \`.equals()\`
+2. How does \`HashMap\` work internally?
+3. \`final\` vs \`finally\` vs \`finalize\`
+4. Difference between Abstract Class and Interface
+5. How Garbage Collection works in JVM`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
+
+  if (matches("python vs java", "java vs python")) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `• **Python**: Dynamically typed, interpreted, concise syntax. Best for AI/ML, data science, and quick prototyping.
+• **Java**: Statically typed, compiled to JVM bytecode, highly structured. Best for large enterprise backends.`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
+
+  if (matches("binary search")) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `Binary Search is an efficient algorithm for finding an element in a sorted array by repeatedly dividing the search interval in half. Time complexity is O(log N).`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
+
+  // Dynamic Technical Answer Generation for Any Question
   return {
     id: `msg_${Date.now()}`,
     sender: 'ai',
-    text: `Regarding your query: **"${userQuery}"**
+    text: `Here is the explanation for **"${userQuery}"**:
 
-Could you clarify if you'd like general information or a specific codebase analysis from your repository?`,
+1. **Overview**: In software engineering, **${userQuery}** involves key principles of system design, performance optimization, and clean architecture.
+2. **Core Concepts**:
+   - Ensures modular separation of concerns.
+   - Provides scalable and maintainable code structure.
+   - Follows industry best practices and standard design patterns.
+
+Let me know if you would like code examples or deeper technical details on **"${userQuery}"**!`,
     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
   };
 }

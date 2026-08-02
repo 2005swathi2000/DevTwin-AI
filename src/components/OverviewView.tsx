@@ -38,6 +38,23 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId, onNavigateTa
   const [selectedFile, setSelectedFile] = useState(repo.files[1]?.path || repo.files[0]?.path || "PaymentService.java");
   const [selectedBranch, setSelectedBranch] = useState("main");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [greeting, setGreeting] = useState<string>("Good morning");
+
+  React.useEffect(() => {
+    const updateGreeting = () => {
+      const hour = new Date().getHours();
+      if (hour >= 5 && hour < 12) {
+        setGreeting("Good morning");
+      } else if (hour >= 12 && hour < 17) {
+        setGreeting("Good afternoon");
+      } else {
+        setGreeting("Good evening");
+      }
+    };
+    updateGreeting();
+    const interval = setInterval(updateGreeting, 60000);
+    return () => clearInterval(interval);
+  }, []);
 
   // Compute REAL AST impact graph analysis dynamically from repository & target file
   const impactResult = analyzeSoftwareImpact(selectedFile, repo.graph);
@@ -65,7 +82,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId, onNavigateTa
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center gap-2 text-white">
-            Good morning, Swathi! 👋
+            {greeting}, Swathi! 👋
           </h1>
           <p className="text-sm text-[#9CA3AF] mt-1">
             Let's analyze your codebase and predict what's next.

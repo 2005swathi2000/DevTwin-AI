@@ -5,6 +5,7 @@ import {
   ReactFlow,
   Controls,
   Background,
+  BackgroundVariant,
   MiniMap,
   useNodesState,
   useEdgesState,
@@ -14,28 +15,31 @@ import {
   Handle,
   Position,
   NodeProps,
+  useReactFlow,
+  ReactFlowProvider,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import {
-  GitGraph,
   Search,
   Filter,
-  Sparkles,
-  RotateCcw,
-  Focus,
   FileCode,
-  Code2,
-  Zap,
-  Globe,
-  Database,
   Box,
-  Cpu,
-  Layers,
-  ShieldAlert,
-  CheckCircle2,
-  ChevronRight,
-  ExternalLink,
+  Code,
+  Link,
+  Database,
+  FileText,
+  Radio,
+  Plus,
+  Minus,
+  Maximize,
+  Lock,
+  Target,
+  Sparkles,
+  X,
+  ArrowDownRight,
+  ArrowUpRight,
   Info,
+  ChevronDown,
 } from "lucide-react";
 import { SAMPLE_REPOSITORIES } from "@/lib/engine/sample-repos";
 import { ASTNode } from "@/lib/engine/types";
@@ -44,191 +48,163 @@ interface KnowledgeGraphViewProps {
   repoId: string;
 }
 
-// Color Configuration and Icons for Node Types
-const NODE_TYPE_CONFIG: Record<
+// 8 Color Schemes matching user's exact specification
+const NODE_COLOR_SCHEMES: Record<
   string,
   {
     label: string;
     bg: string;
     border: string;
-    text: string;
-    badgeBg: string;
-    glow: string;
     icon: React.ElementType;
+    badgeText: string;
     colorHex: string;
+    dotColor: string;
   }
 > = {
   FILE: {
     label: "File",
-    bg: "bg-[#0a1224]",
-    border: "border-[#3B82F6]/50",
-    text: "text-[#60A5FA]",
-    badgeBg: "bg-[#3B82F6]/20 text-[#60A5FA] border-[#3B82F6]/40",
-    glow: "shadow-[#3B82F6]/20",
+    bg: "bg-[#1E3A8A]",
+    border: "border-[#3B82F6]",
     icon: FileCode,
+    badgeText: "FILE",
     colorHex: "#3B82F6",
+    dotColor: "bg-[#3B82F6]",
   },
   CLASS: {
     label: "Class",
-    bg: "bg-[#140e28]",
-    border: "border-[#8B5CF6]/50",
-    text: "text-[#A78BFA]",
-    badgeBg: "bg-[#8B5CF6]/20 text-[#A78BFA] border-[#8B5CF6]/40",
-    glow: "shadow-[#8B5CF6]/20",
-    icon: Code2,
+    bg: "bg-[#4C1D95]",
+    border: "border-[#8B5CF6]",
+    icon: Box,
+    badgeText: "CLASS",
     colorHex: "#8B5CF6",
+    dotColor: "bg-[#8B5CF6]",
   },
   METHOD: {
     label: "Method",
-    bg: "bg-[#091f18]",
-    border: "border-[#10B981]/50",
-    text: "text-[#34D399]",
-    badgeBg: "bg-[#10B981]/20 text-[#34D399] border-[#10B981]/40",
-    glow: "shadow-[#10B981]/20",
-    icon: Zap,
-    colorHex: "#10B981",
+    bg: "bg-[#14532D]",
+    border: "border-[#22C55E]",
+    icon: Code,
+    badgeText: "METHOD",
+    colorHex: "#22C55E",
+    dotColor: "bg-[#22C55E]",
   },
   API_ENDPOINT: {
-    label: "API Endpoint",
-    bg: "bg-[#221408]",
-    border: "border-[#F97316]/50",
-    text: "text-[#FB923C]",
-    badgeBg: "bg-[#F97316]/20 text-[#FB923C] border-[#F97316]/40",
-    glow: "shadow-[#F97316]/20",
-    icon: Globe,
+    label: "API",
+    bg: "bg-[#7C2D12]",
+    border: "border-[#F97316]",
+    icon: Link,
+    badgeText: "API_ENDPOINT",
     colorHex: "#F97316",
+    dotColor: "bg-[#F97316]",
   },
-  DB_TABLE: {
-    label: "Database",
-    bg: "bg-[#071c26]",
-    border: "border-[#06B6D4]/50",
-    text: "text-[#22D3EE]",
-    badgeBg: "bg-[#06B6D4]/20 text-[#22D3EE] border-[#06B6D4]/40",
-    glow: "shadow-[#06B6D4]/20",
+  REDIS_KEY: {
+    label: "Redis",
+    bg: "bg-[#881337]",
+    border: "border-[#F43F5E]",
     icon: Database,
-    colorHex: "#06B6D4",
+    badgeText: "REDIS_KEY",
+    colorHex: "#F43F5E",
+    dotColor: "bg-[#F43F5E]",
   },
   ENTITY: {
     label: "Entity",
-    bg: "bg-[#20180a]",
-    border: "border-[#F59E0B]/50",
-    text: "text-[#FBBF24]",
-    badgeBg: "bg-[#F59E0B]/20 text-[#FBBF24] border-[#F59E0B]/40",
-    glow: "shadow-[#F59E0B]/20",
-    icon: Box,
-    colorHex: "#F59E0B",
-  },
-  REDIS_KEY: {
-    label: "Redis Cache",
-    bg: "bg-[#220a0d]",
-    border: "border-[#EF4444]/50",
-    text: "text-[#F87171]",
-    badgeBg: "bg-[#EF4444]/20 text-[#F87171] border-[#EF4444]/40",
-    glow: "shadow-[#EF4444]/20",
-    icon: Cpu,
-    colorHex: "#EF4444",
+    bg: "bg-[#713F12]",
+    border: "border-[#FACC15]",
+    icon: FileText,
+    badgeText: "ENTITY",
+    colorHex: "#FACC15",
+    dotColor: "bg-[#FACC15]",
   },
   KAFKA_TOPIC: {
-    label: "Kafka Event",
-    bg: "bg-[#0a2016]",
-    border: "border-[#10B981]/50",
-    text: "text-[#34D399]",
-    badgeBg: "bg-[#10B981]/20 text-[#34D399] border-[#10B981]/40",
-    glow: "shadow-[#10B981]/20",
-    icon: Layers,
-    colorHex: "#10B981",
+    label: "Kafka",
+    bg: "bg-[#164E63]",
+    border: "border-[#22D3EE]",
+    icon: Radio,
+    badgeText: "KAFKA_TOPIC",
+    colorHex: "#22D3EE",
+    dotColor: "bg-[#22D3EE]",
+  },
+  DB_TABLE: {
+    label: "Database",
+    bg: "bg-[#0F4C81]",
+    border: "border-[#38BDF8]",
+    icon: Database,
+    badgeText: "DB_TABLE",
+    colorHex: "#38BDF8",
+    dotColor: "bg-[#38BDF8]",
   },
 };
 
-// Custom ReactFlow Rich Card Node Component
+// Node component: 220px width x 72px height, 16px radius
 const CustomArchitectureNode: React.FC<NodeProps> = ({ data, selected }) => {
   const raw = data.rawNode as ASTNode;
   const isHovered = Boolean(data.isHovered);
   const isDimmed = Boolean(data.isDimmed);
 
-  const config = NODE_TYPE_CONFIG[raw.type] || NODE_TYPE_CONFIG.FILE;
-  const Icon = config.icon;
+  const scheme = NODE_COLOR_SCHEMES[raw.type] || NODE_COLOR_SCHEMES.FILE;
+  const Icon = scheme.icon;
 
   return (
     <div
-      className={`relative p-3.5 rounded-2xl border ${config.bg} ${config.border} transition-all duration-200 ${
-        selected
-          ? `ring-2 ring-[#6366F1] shadow-2xl ${config.glow} scale-[1.02]`
-          : isHovered
-          ? `ring-1 ring-white/40 shadow-xl scale-[1.01]`
-          : "shadow-md hover:border-white/30"
-      } ${isDimmed ? "opacity-25 filter blur-[0.5px]" : "opacity-100"} cursor-pointer min-w-[250px] max-w-[280px]`}
+      className={`relative w-[220px] h-[72px] rounded-[16px] p-3.5 ${scheme.bg} border ${
+        scheme.border
+      } flex items-center gap-3 transition-all duration-200 shadow-[0_8px_30px_rgba(0,0,0,0.25)] ${
+        selected ? "ring-2 ring-white scale-[1.02]" : isHovered ? "ring-1 ring-white/50 scale-[1.02]" : ""
+      } ${isDimmed ? "opacity-25" : "opacity-100"} cursor-pointer select-none`}
     >
       <Handle
         type="target"
         position={Position.Top}
-        className="!bg-[#6366F1] !w-3 !h-3 !border-2 !border-[#09090B] !-top-1.5"
+        className="!bg-white/80 !w-2.5 !h-2.5 !border-0 !-top-1.5"
       />
 
-      <div className="space-y-2.5">
-        {/* Header Badges */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <div className={`w-7 h-7 rounded-xl ${config.bg} border ${config.border} flex items-center justify-center ${config.text} shrink-0`}>
-              <Icon className="w-3.5 h-3.5" />
-            </div>
-            <span className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md border ${config.badgeBg}`}>
-              {config.label}
-            </span>
-          </div>
-        </div>
+      <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white shrink-0">
+        <Icon className="w-5 h-5" />
+      </div>
 
-        {/* Title & File Path */}
-        <div>
-          <div className="font-extrabold text-sm text-white font-mono truncate tracking-tight">{raw.name}</div>
-          {raw.filePath && (
-            <div className="text-[11px] text-[#9CA3AF] truncate mt-0.5 font-mono opacity-80">
-              {raw.filePath.split("/").slice(-2).join("/")}
-            </div>
-          )}
+      <div className="flex-1 min-w-0 font-sans">
+        <div className="text-[11px] font-bold tracking-wider text-white/60 uppercase truncate">
+          {scheme.badgeText}
         </div>
-
-        {/* Metadata Bar */}
-        <div className="flex items-center justify-between pt-2 border-t border-white/[0.08] text-[10px] text-[#9CA3AF] font-mono">
-          <span>{raw.type === "CLASS" ? "15 Methods" : raw.type === "FILE" ? "120 LOC" : "Active Node"}</span>
-          <span>•</span>
-          <span className="text-[#818CF8]">4 Connections</span>
+        <div className="text-[13px] font-bold text-white truncate leading-snug font-mono">
+          {raw.name}
         </div>
       </div>
 
       <Handle
         type="source"
         position={Position.Bottom}
-        className="!bg-[#6366F1] !w-3 !h-3 !border-2 !border-[#09090B] !-bottom-1.5"
+        className="!bg-white/80 !w-2.5 !h-2.5 !border-0 !-bottom-1.5"
       />
     </div>
   );
 };
 
-export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({ repoId }) => {
+const KnowledgeGraphInner: React.FC<KnowledgeGraphViewProps> = ({ repoId }) => {
   const repo = SAMPLE_REPOSITORIES.find((r) => r.id === repoId) || SAMPLE_REPOSITORIES[0];
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [filterType, setFilterType] = useState<string>("ALL");
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const { zoomIn, zoomOut, fitView } = useReactFlow();
 
-  // Register custom node type
   const nodeTypes = useMemo(() => ({ customNode: CustomArchitectureNode }), []);
 
-  // Pre-calculated clean layout grid positions
+  // Grid positions matching exact uploaded diagram layout
   const initialNodes: Node[] = useMemo(() => {
     const layoutPositions: Record<string, { x: number; y: number }> = {
-      node_1: { x: 50, y: 40 },
-      node_2: { x: 50, y: 220 },
-      node_3: { x: 420, y: 220 },
-      node_4: { x: 50, y: 440 },
-      node_5: { x: 50, y: 620 },
-      node_6: { x: 420, y: 620 },
-      node_7: { x: 50, y: 800 },
-      node_8: { x: 790, y: 440 },
-      node_9: { x: 790, y: 620 },
-      node_10: { x: 790, y: 800 },
-      node_11: { x: 790, y: 220 },
-      node_12: { x: 420, y: 800 },
+      node_1: { x: 300, y: 30 },   // PaymentController.java (FILE)
+      node_2: { x: 300, y: 170 },  // PaymentController (CLASS)
+      node_3: { x: 580, y: 170 },  // /api/v1/payments/process (API)
+      node_11: { x: 840, y: 170 }, // Redis Cache (REDIS)
+      node_4: { x: 300, y: 350 },  // PaymentService.java (FILE)
+      node_8: { x: 840, y: 350 },  // PaymentRecord.java (FILE)
+      node_5: { x: 300, y: 520 },  // PaymentService (CLASS)
+      node_6: { x: 580, y: 520 },  // executePayment() (METHOD)
+      node_9: { x: 840, y: 520 },  // PaymentRecord Entity (ENTITY)
+      node_7: { x: 300, y: 700 },  // PaymentRepository.java (FILE)
+      node_12: { x: 580, y: 700 }, // Kafka Event (KAFKA)
+      node_10: { x: 840, y: 700 }, // payments table (DB_TABLE)
     };
 
     return repo.graph.nodes.map((n) => ({
@@ -251,20 +227,19 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({ repoId }
       label: e.type,
       type: "smoothstep",
       animated: true,
-      labelStyle: { fill: "#818CF8", fontSize: 10, fontFamily: "monospace", fontWeight: "700" },
-      labelBgStyle: { fill: "#070913", fillOpacity: 0.95 },
-      labelBgPadding: [6, 4],
-      labelBgBorderRadius: 6,
-      style: { stroke: "#6366F1", strokeWidth: 1.5, opacity: 0.7 },
-      markerEnd: { type: MarkerType.ArrowClosed, color: "#6366F1" },
+      labelStyle: { fill: "#9CA3AF", fontSize: 11, fontFamily: "monospace", fontWeight: "600" },
+      labelBgStyle: { fill: "#161B22", fillOpacity: 1 },
+      labelBgPadding: [8, 4],
+      labelBgBorderRadius: 999,
+      style: { stroke: "rgba(180, 180, 200, 0.45)", strokeWidth: 2 },
+      markerEnd: { type: MarkerType.ArrowClosed, color: "rgba(180, 180, 200, 0.6)" },
     }));
   }, [repo]);
 
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-  const [selectedNodeId, setSelectedNodeId] = useState<string>("node_5"); // Default selected node PaymentService
 
-  // Filter nodes & calculate dimming based on hover / search / filter
+  // Filter & Dimming state
   const processedNodes = useMemo(() => {
     let connectedIds = new Set<string>();
     if (hoveredNodeId) {
@@ -298,179 +273,81 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({ repoId }
   }, [nodes, edges, filterType, searchQuery, hoveredNodeId]);
 
   const selectedNode = useMemo(() => {
+    if (!selectedNodeId) return null;
     const found = nodes.find((n) => n.id === selectedNodeId);
-    return (found?.data.rawNode as ASTNode) || (nodes[0]?.data.rawNode as ASTNode);
+    return (found?.data.rawNode as ASTNode) || null;
   }, [nodes, selectedNodeId]);
 
-  const nodeConfig = NODE_TYPE_CONFIG[selectedNode?.type || "CLASS"] || NODE_TYPE_CONFIG.CLASS;
-  const SelectedIcon = nodeConfig.icon;
+  const incomingEdges = useMemo(() => {
+    if (!selectedNodeId) return [];
+    return edges.filter((e) => e.target === selectedNodeId);
+  }, [edges, selectedNodeId]);
 
-  const handleResetGraph = useCallback(() => {
-    setFilterType("ALL");
-    setSearchQuery("");
-    setHoveredNodeId(null);
-    setSelectedNodeId("node_5");
-  }, []);
+  const outgoingEdges = useMemo(() => {
+    if (!selectedNodeId) return [];
+    return edges.filter((e) => e.source === selectedNodeId);
+  }, [edges, selectedNodeId]);
 
   return (
-    <div className="h-[calc(100vh-68px)] flex flex-col bg-[#09090B] font-sans text-white overflow-hidden">
-      {/* 1. TOP ARCHITECTURE TOOLBAR */}
-      <div className="p-4 border-b border-white/[0.08] bg-[#070913] flex flex-wrap items-center justify-between gap-4 shrink-0 shadow-md">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#6366F1]/20 border border-[#6366F1]/40 flex items-center justify-center text-[#818CF8]">
-            <GitGraph className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="font-extrabold text-white text-base tracking-tight flex items-center gap-2">
-              Architecture Explorer
-            </h2>
-            <p className="text-xs text-[#9CA3AF]">
-              Interactive AST graph ({repo.graph.nodes.length} Nodes • {repo.graph.edges.length} Dependencies)
-            </p>
-          </div>
+    <div className="max-w-[1700px] mx-auto p-6 space-y-4 font-sans text-white bg-[#09090B]">
+      {/* 1. TOP TITLE & TOOLBAR HEADER */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl md:text-2xl font-extrabold text-white flex items-center gap-3 font-sans tracking-tight">
+            14-Level Codebase Knowledge Graph
+            <span className="text-xs font-mono font-medium text-[#9CA3AF]">
+              (12 Nodes, 10 Edges)
+            </span>
+          </h1>
         </div>
 
-        {/* Toolbar Controls */}
-        <div className="flex items-center flex-wrap gap-2.5">
-          {/* Search Node Input */}
-          <div className="bg-[#0d1020] border border-white/[0.1] px-3 py-1.5 rounded-xl flex items-center gap-2 text-xs">
-            <Search className="w-3.5 h-3.5 text-[#9CA3AF]" />
+        <div className="flex items-center gap-3">
+          {/* Search AST symbols input */}
+          <div className="bg-[#111827] border border-white/10 px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs">
+            <Search className="w-4 h-4 text-[#9CA3AF]" />
             <input
               type="text"
-              placeholder="Search AST node... (⌘F)"
+              placeholder="Search AST symbols..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="bg-transparent text-white focus:outline-none w-44 text-xs font-mono"
+              className="bg-transparent text-white focus:outline-none w-48 text-xs font-mono"
             />
           </div>
 
-          {/* Filter Dropdown */}
-          <div className="bg-[#0d1020] border border-white/[0.1] px-3 py-1.5 rounded-xl flex items-center gap-2 text-xs font-semibold">
-            <Filter className="w-3.5 h-3.5 text-[#818CF8]" />
+          {/* Filter button */}
+          <button
+            onClick={() => setFilterType("ALL")}
+            className="px-3.5 py-2 rounded-xl bg-[#111827] hover:bg-white/[0.05] border border-white/10 text-xs font-medium text-white flex items-center gap-2 cursor-pointer transition-all"
+          >
+            <Filter className="w-4 h-4 text-[#818CF8]" />
+            <span>Filter</span>
+          </button>
+
+          {/* Node Type dropdown */}
+          <div className="bg-[#111827] border border-white/10 px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-medium">
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
               className="bg-transparent text-white focus:outline-none cursor-pointer text-xs pr-1"
             >
-              <option value="ALL" className="bg-[#0d1020]">All Node Types</option>
-              <option value="FILE" className="bg-[#0d1020]">Files</option>
-              <option value="CLASS" className="bg-[#0d1020]">Classes</option>
-              <option value="METHOD" className="bg-[#0d1020]">Methods</option>
-              <option value="API_ENDPOINT" className="bg-[#0d1020]">API Endpoints</option>
-              <option value="DB_TABLE" className="bg-[#0d1020]">Database Tables</option>
-              <option value="REDIS_KEY" className="bg-[#0d1020]">Redis Cache</option>
-              <option value="KAFKA_TOPIC" className="bg-[#0d1020]">Kafka Topics</option>
+              <option value="ALL" className="bg-[#111827]">All Node Types</option>
+              <option value="FILE" className="bg-[#111827]">File</option>
+              <option value="CLASS" className="bg-[#111827]">Class</option>
+              <option value="METHOD" className="bg-[#111827]">Method</option>
+              <option value="API_ENDPOINT" className="bg-[#111827]">API</option>
+              <option value="REDIS_KEY" className="bg-[#111827]">Redis</option>
+              <option value="ENTITY" className="bg-[#111827]">Entity</option>
+              <option value="KAFKA_TOPIC" className="bg-[#111827]">Kafka</option>
+              <option value="DB_TABLE" className="bg-[#111827]">Database</option>
             </select>
           </div>
-
-          <div className="h-4 w-[1px] bg-white/[0.1]" />
-
-          {/* Action Buttons */}
-          <button
-            onClick={() => setSelectedNodeId("node_5")}
-            className="px-3 py-1.5 rounded-xl bg-[#0d1020] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-semibold text-white flex items-center gap-1.5 transition-all cursor-pointer"
-          >
-            <Focus className="w-3.5 h-3.5 text-[#818CF8]" />
-            <span>Focus Core</span>
-          </button>
-
-          <button
-            onClick={handleResetGraph}
-            className="px-3 py-1.5 rounded-xl bg-[#0d1020] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-semibold text-white flex items-center gap-1.5 transition-all cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5 text-[#9CA3AF]" />
-            <span>Reset</span>
-          </button>
         </div>
       </div>
 
-      {/* 2. THREE-PANEL STUDIO BODY */}
-      <div className="flex-1 flex overflow-hidden relative">
-        {/* LEFT PANEL: Selected Node Details Inspector */}
-        <div className="w-80 border-r border-white/[0.08] bg-[#070913] p-5 space-y-5 overflow-y-auto shrink-0 shadow-lg hidden lg:block">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#9CA3AF] uppercase tracking-wider">Node Details</span>
-            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${nodeConfig.badgeBg}`}>
-              {nodeConfig.label}
-            </span>
-          </div>
-
-          {/* Selected Node Header */}
-          <div className="space-y-2 p-4 rounded-2xl bg-[#0d1020] border border-white/[0.08]">
-            <div className="flex items-center gap-2.5">
-              <div className={`w-9 h-9 rounded-xl ${nodeConfig.bg} border ${nodeConfig.border} flex items-center justify-center ${nodeConfig.text} shrink-0 shadow-sm`}>
-                <SelectedIcon className="w-5 h-5" />
-              </div>
-              <div className="truncate">
-                <h3 className="font-extrabold text-base text-white font-mono truncate">{selectedNode?.name}</h3>
-                <div className="text-[11px] text-[#9CA3AF] truncate font-mono">
-                  {selectedNode?.filePath?.split("/").pop()}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between text-xs pt-2 border-t border-white/[0.08]">
-              <span className="text-[#9CA3AF]">Impact Risk</span>
-              <span className="px-2 py-0.5 rounded bg-[#EF4444]/20 text-[#EF4444] font-bold border border-[#EF4444]/30 text-[10px]">
-                High Risk (90%)
-              </span>
-            </div>
-          </div>
-
-          {/* Source Location */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[#9CA3AF]">Source Location</label>
-            <div className="p-3 rounded-xl bg-[#0d1020] border border-white/[0.08] text-xs font-mono text-[#818CF8] break-all">
-              {selectedNode?.filePath || "src/main/java/com/devtwin/payment/service/PaymentService.java"}
-            </div>
-          </div>
-
-          {/* Connected Dependencies & Usages */}
-          <div className="space-y-3">
-            <label className="text-xs font-semibold text-[#9CA3AF]">Architectural Relationships</label>
-
-            <div className="space-y-2 text-xs">
-              <div className="p-2.5 rounded-xl bg-[#0d1020] border border-white/[0.08] space-y-1">
-                <div className="text-[11px] text-[#9CA3AF] font-semibold">Called By</div>
-                <div className="flex items-center justify-between text-white font-mono font-medium">
-                  <span>PaymentController.java</span>
-                  <span className="text-[10px] text-[#818CF8] px-1.5 py-0.5 rounded bg-[#6366F1]/10">EXPOSES</span>
-                </div>
-              </div>
-
-              <div className="p-2.5 rounded-xl bg-[#0d1020] border border-white/[0.08] space-y-1">
-                <div className="text-[11px] text-[#9CA3AF] font-semibold">Uses & Persists</div>
-                <div className="space-y-1 font-mono text-white">
-                  <div className="flex items-center justify-between">
-                    <span>PaymentRepository</span>
-                    <span className="text-[10px] text-[#22D3EE] px-1.5 py-0.5 rounded bg-[#06B6D4]/10">DB</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span>PaymentRedisCache</span>
-                    <span className="text-[10px] text-[#F87171] px-1.5 py-0.5 rounded bg-[#EF4444]/10">CACHE</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-2.5 rounded-xl bg-[#0d1020] border border-white/[0.08] space-y-1">
-                <div className="text-[11px] text-[#9CA3AF] font-semibold">Events Emitted</div>
-                <div className="flex items-center justify-between text-white font-mono font-medium">
-                  <span>payment-events</span>
-                  <span className="text-[10px] text-[#34D399] px-1.5 py-0.5 rounded bg-[#10B981]/10">KAFKA</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Open File Button */}
-          <button className="w-full py-2.5 px-4 rounded-xl bg-[#6366F1] hover:bg-[#4F46E5] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer">
-            <span>Open File</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        {/* CENTER PANEL: Interactive Graph Canvas */}
-        <div className="flex-1 h-full bg-[#09090B] relative">
+      {/* 2. GRAPH CANVAS & SIDE DRAWER WRAPPER */}
+      <div className="relative h-[calc(100vh-175px)] min-h-[600px] w-full rounded-[20px] border border-white/[0.06] bg-[#0D1117] overflow-hidden shadow-2xl flex">
+        {/* ReactFlow Canvas */}
+        <div className="flex-1 h-full relative">
           <ReactFlow
             nodes={processedNodes}
             edges={edges}
@@ -481,84 +358,192 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({ repoId }
             onNodeMouseEnter={(_, node) => setHoveredNodeId(node.id)}
             onNodeMouseLeave={() => setHoveredNodeId(null)}
             fitView
-            className="bg-[#09090B]"
+            fitViewOptions={{ padding: 0.15 }}
+            className="bg-[#0D1117]"
           >
-            <Background color="#1F2937" gap={32} size={1} />
-            <Controls className="!bg-[#070913] !border-white/[0.1] !text-white !rounded-xl overflow-hidden shadow-xl" />
-            <MiniMap
-              style={{ backgroundColor: "#070913", borderRadius: "14px", border: "1px solid rgba(255,255,255,0.08)" }}
-              nodeColor={(n) => {
-                const raw = n.data.rawNode as ASTNode;
-                return NODE_TYPE_CONFIG[raw?.type]?.colorHex || "#6366F1";
-              }}
-              maskColor="rgba(9, 9, 11, 0.7)"
+            <Background
+              color="#1F2937"
+              variant={BackgroundVariant.Dots}
+              gap={24}
+              size={1}
             />
+
+            {/* Top-Left Floating Controls Panel (Glassmorphism) */}
+            <div className="absolute top-5 left-5 z-20 flex flex-col gap-1.5 p-1.5 rounded-2xl bg-[#111827]/80 backdrop-blur-md border border-white/10 shadow-2xl text-white">
+              <button
+                onClick={() => zoomIn()}
+                className="w-8 h-8 rounded-xl hover:bg-white/10 flex items-center justify-center transition-all cursor-pointer"
+                title="Zoom In"
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => zoomOut()}
+                className="w-8 h-8 rounded-xl hover:bg-white/10 flex items-center justify-center transition-all cursor-pointer"
+                title="Zoom Out"
+              >
+                <Minus className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => fitView()}
+                className="w-8 h-8 rounded-xl hover:bg-white/10 flex items-center justify-center transition-all cursor-pointer"
+                title="Fit Screen"
+              >
+                <Maximize className="w-4 h-4" />
+              </button>
+              <button
+                className="w-8 h-8 rounded-xl hover:bg-white/10 flex items-center justify-center transition-all cursor-pointer"
+                title="Lock Canvas"
+              >
+                <Lock className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => fitView({ padding: 0.1 })}
+                className="w-8 h-8 rounded-xl hover:bg-white/10 flex items-center justify-center transition-all cursor-pointer"
+                title="Center Graph"
+              >
+                <Target className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Bottom-Left MiniMap */}
+            <div className="absolute bottom-5 left-5 z-20">
+              <MiniMap
+                style={{
+                  backgroundColor: "#070913",
+                  borderRadius: "14px",
+                  border: "1px solid rgba(255,255,255,0.08)",
+                  width: 140,
+                  height: 90,
+                }}
+                nodeColor={(n) => {
+                  const raw = n.data.rawNode as ASTNode;
+                  return NODE_COLOR_SCHEMES[raw?.type]?.colorHex || "#3B82F6";
+                }}
+                maskColor="rgba(13, 17, 23, 0.7)"
+              />
+            </div>
+
+            {/* Bottom-Center Legend Bar */}
+            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 hidden sm:flex items-center gap-4 px-4 py-2 rounded-full bg-[#111827]/90 border border-white/10 backdrop-blur-md shadow-2xl text-xs font-medium">
+              {Object.entries(NODE_COLOR_SCHEMES).map(([type, scheme]) => (
+                <div key={type} className="flex items-center gap-1.5">
+                  <span className={`w-2.5 h-2.5 rounded-full ${scheme.dotColor}`} />
+                  <span className="text-[#9CA3AF] text-[11px] font-sans">{scheme.label}</span>
+                </div>
+              ))}
+            </div>
           </ReactFlow>
+        </div>
 
-          {/* Floating Legend Overlay (Bottom-Left) */}
-          <div className="absolute bottom-6 left-6 p-3 rounded-2xl bg-[#070913]/90 border border-white/[0.1] backdrop-blur-md hidden sm:flex items-center gap-3 text-[11px] shadow-xl z-10 font-mono">
-            {Object.entries(NODE_TYPE_CONFIG).slice(0, 5).map(([key, cfg]) => (
-              <div key={key} className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: cfg.colorHex }} />
-                <span className="text-[#9CA3AF] font-semibold">{cfg.label}</span>
+        {/* 3. RIGHT SIDE INSPECTOR DRAWER (ON NODE CLICK) */}
+        {selectedNode && (
+          <div className="w-96 border-l border-white/10 bg-[#0d1020]/95 backdrop-blur-md p-6 space-y-5 overflow-y-auto z-30 shadow-2xl shrink-0">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2">
+                <Info className="w-4 h-4 text-[#818CF8]" />
+                <span className="font-bold text-sm text-white font-sans uppercase tracking-wider">Node Details</span>
               </div>
-            ))}
-          </div>
-        </div>
+              <button
+                onClick={() => setSelectedNodeId(null)}
+                className="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-[#9CA3AF] hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
-        {/* RIGHT PANEL: AI Architecture Explanation & Blast Radius */}
-        <div className="w-84 border-l border-white/[0.08] bg-[#070913] p-5 space-y-5 overflow-y-auto shrink-0 shadow-lg hidden xl:block">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-white flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-[#818CF8]" />
-              AI Architecture Insight
-            </span>
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#6366F1]/15 text-[#818CF8] border border-[#6366F1]/30">
-              Live AI Analysis
-            </span>
-          </div>
+            {/* Node Info Header Card */}
+            <div className="p-4 rounded-2xl bg-[#111827] border border-white/10 space-y-2">
+              <div className="text-xs font-mono font-bold text-[#818CF8]">
+                {selectedNode.type}
+              </div>
+              <h3 className="font-extrabold text-base text-white font-mono">{selectedNode.name}</h3>
+              {selectedNode.filePath && (
+                <div className="text-xs text-[#9CA3AF] font-mono break-all opacity-80">
+                  {selectedNode.filePath}
+                </div>
+              )}
+            </div>
 
-          {/* AI Explanation Card */}
-          <div className="p-4 rounded-2xl bg-[#0d1020] border border-white/[0.08] space-y-3 shadow-md">
-            <h4 className="text-xs font-bold text-[#818CF8] flex items-center gap-1.5">
-              <Info className="w-3.5 h-3.5" />
-              Role in Architecture
-            </h4>
-            <p className="text-xs text-[#9CA3AF] leading-relaxed">
-              <span className="font-semibold text-white">{selectedNode?.name}</span> is the core business orchestration layer. It communicates with <span className="font-semibold text-white">PaymentRepository</span>, publishes Kafka events to <span className="font-semibold text-white">payment-events</span>, caches records in Redis, and exposes payment REST endpoints through <span className="font-semibold text-white">PaymentController</span>.
-            </p>
-          </div>
+            {/* Description */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[#9CA3AF]">Description</label>
+              <p className="text-xs text-white/90 leading-relaxed bg-[#111827] p-3 rounded-xl border border-white/5">
+                AST Node representing <span className="font-semibold text-[#818CF8]">{selectedNode.name}</span> in the payment orchestration microservice graph.
+              </p>
+            </div>
 
-          {/* Change Impact Prediction */}
-          <div className="p-4 rounded-2xl bg-[#0d1020] border border-white/[0.08] space-y-3 shadow-md">
-            <h4 className="text-xs font-bold text-[#EF4444] flex items-center gap-1.5">
-              <ShieldAlert className="w-3.5 h-3.5" />
-              Change Impact Prediction
-            </h4>
-            <p className="text-xs text-[#9CA3AF] leading-relaxed">
-              Modifying method signatures or transactional annotations in this node will cascade across <span className="font-semibold text-white">3 downstream classes</span>, <span className="font-semibold text-white">2 REST APIs</span>, and trigger test failures in <span className="font-semibold text-white">PaymentServiceTest.java</span>.
-            </p>
-          </div>
+            {/* Incoming Relations */}
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-[#9CA3AF] flex items-center gap-1.5">
+                <ArrowDownRight className="w-3.5 h-3.5 text-[#10B981]" />
+                Incoming Relations ({incomingEdges.length})
+              </label>
+              {incomingEdges.length === 0 ? (
+                <div className="text-xs text-[#9CA3AF] italic px-3 py-2 bg-[#111827] rounded-xl border border-white/5">None</div>
+              ) : (
+                <div className="space-y-1.5">
+                  {incomingEdges.map((e) => {
+                    const srcNode = nodes.find((n) => n.id === e.source)?.data.rawNode as ASTNode;
+                    return (
+                      <div key={e.id} className="p-2.5 rounded-xl bg-[#111827] border border-white/5 flex items-center justify-between text-xs">
+                        <span className="font-mono text-white truncate max-w-[170px]">{srcNode?.name || e.source}</span>
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#161B22] text-[#9CA3AF]">
+                          {e.label}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
-          {/* Recommendations */}
-          <div className="p-4 rounded-2xl bg-[#0d1020] border border-white/[0.08] space-y-3 shadow-md">
-            <h4 className="text-xs font-bold text-[#10B981] flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              AI Recommendations
-            </h4>
-            <ul className="text-xs text-[#9CA3AF] space-y-2 leading-relaxed">
-              <li className="flex items-start gap-1.5">
-                <ChevronRight className="w-3.5 h-3.5 text-[#818CF8] shrink-0 mt-0.5" />
-                <span>Ensure `@Transactional` boundary remains isolated around repository calls.</span>
-              </li>
-              <li className="flex items-start gap-1.5">
-                <ChevronRight className="w-3.5 h-3.5 text-[#818CF8] shrink-0 mt-0.5" />
-                <span>Update corresponding integration test suites after signature changes.</span>
-              </li>
-            </ul>
+            {/* Outgoing Relations */}
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-[#9CA3AF] flex items-center gap-1.5">
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#6366F1]" />
+                Outgoing Relations ({outgoingEdges.length})
+              </label>
+              {outgoingEdges.length === 0 ? (
+                <div className="text-xs text-[#9CA3AF] italic px-3 py-2 bg-[#111827] rounded-xl border border-white/5">None</div>
+              ) : (
+                <div className="space-y-1.5">
+                  {outgoingEdges.map((e) => {
+                    const tgtNode = nodes.find((n) => n.id === e.target)?.data.rawNode as ASTNode;
+                    return (
+                      <div key={e.id} className="p-2.5 rounded-xl bg-[#111827] border border-white/5 flex items-center justify-between text-xs">
+                        <span className="font-mono text-white truncate max-w-[170px]">{tgtNode?.name || e.target}</span>
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#161B22] text-[#818CF8]">
+                          {e.label}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* AI Summary */}
+            <div className="p-4 rounded-2xl bg-[#111827] border border-white/10 space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#818CF8]">
+                <Sparkles className="w-3.5 h-3.5" />
+                AI Summary
+              </div>
+              <p className="text-xs text-[#9CA3AF] leading-relaxed">
+                {selectedNode.name} is a key architectural node. Modifying this symbol affects upstream controllers and downstream persistence bindings.
+              </p>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
+  );
+};
+
+export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = (props) => {
+  return (
+    <ReactFlowProvider>
+      <KnowledgeGraphInner {...props} />
+    </ReactFlowProvider>
   );
 };

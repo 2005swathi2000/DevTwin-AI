@@ -6,7 +6,6 @@ export interface ChatMessage {
   text: string;
   timestamp: string;
   citations?: Array<{ file: string; lines: string }>;
-  agentStatus?: Array<{ agentName: string; status: 'DONE' | 'RUNNING'; detail: string }>;
 }
 
 export async function askDigitalTwin(
@@ -17,37 +16,29 @@ export async function askDigitalTwin(
   const repo = SAMPLE_REPOSITORIES.find(r => r.id === repoId) || SAMPLE_REPOSITORIES[0];
   const queryLower = userQuery.trim().toLowerCase();
 
-  // Helper for checking exact word match or phrase
-  const matches = (...phrases: string[]) => phrases.some(p => queryLower === p || queryLower.startsWith(p + " ") || queryLower.endsWith(" " + p));
+  // Helper for checking query terms
+  const matchesKeyword = (...words: string[]) => words.some(w => queryLower.includes(w));
+  const exactMatch = (...words: string[]) => words.some(w => queryLower === w || queryLower === w + "!");
 
   // =========================================================================
-  // MODE 1 — GENERAL CHAT (Default - No Repository Analysis or Citations)
+  // MODE 1 — GENERAL AI ASSISTANT (Default - Pure ChatGPT Behavior)
+  // No RAG, No AST, No Citations, No Internal Agent Mentions
   // =========================================================================
 
   // A) GREETINGS
-  if (
-    matches("hi", "hello", "hey", "hi there", "hello there", "good morning", "good afternoon", "good evening", "namaste")
-  ) {
+  if (exactMatch("hi", "hello", "hey", "hi there", "hello there", "good morning", "good evening", "namaste")) {
     return {
       id: `msg_${Date.now()}`,
       sender: 'ai',
-      text: `👋 Hello! Welcome to DevTwin AI.
+      text: `Hello! 👋
 
-How can I help you today?
-
-You can ask me to:
-- Explain your code
-- Find bugs
-- Review a Pull Request
-- Generate unit tests
-- Analyze architecture
-- Or ask any programming question`,
+How can I help you today?`,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
   }
 
   // B) SMALL TALK — "How are you?"
-  if (queryLower.includes("how are you") || queryLower.includes("how are u") || queryLower.includes("how's it going")) {
+  if (matchesKeyword("how are you", "how are u", "how is it going", "how's it going")) {
     return {
       id: `msg_${Date.now()}`,
       sender: 'ai',
@@ -59,7 +50,7 @@ What are you working on today? Need help with your project or have a programming
   }
 
   // C) SMALL TALK — "Who are you?" / "What is DevTwin?"
-  if (queryLower.includes("who are you") || queryLower.includes("what are you")) {
+  if (matchesKeyword("who are you", "what are you", "what is devtwin")) {
     return {
       id: `msg_${Date.now()}`,
       sender: 'ai',
@@ -69,7 +60,7 @@ What are you working on today? Need help with your project or have a programming
   }
 
   // D) SMALL TALK — "Thanks" / "Bye"
-  if (queryLower.includes("thanks") || queryLower.includes("thank you")) {
+  if (matchesKeyword("thanks", "thank you")) {
     return {
       id: `msg_${Date.now()}`,
       sender: 'ai',
@@ -77,7 +68,7 @@ What are you working on today? Need help with your project or have a programming
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
   }
-  if (queryLower === "bye" || queryLower === "goodbye") {
+  if (exactMatch("bye", "goodbye")) {
     return {
       id: `msg_${Date.now()}`,
       sender: 'ai',
@@ -86,69 +77,122 @@ What are you working on today? Need help with your project or have a programming
     };
   }
 
-  // E) GENERAL PROGRAMMING QUESTIONS (e.g. "What is Spring Boot?", "What is Docker?", etc.)
-  if (queryLower.startsWith("what is ") || queryLower.startsWith("explain ") && !queryLower.includes(".java") && !queryLower.includes("payment") && !queryLower.includes("repo") && !queryLower.includes("codebase")) {
-    if (queryLower.includes("spring boot") || queryLower.includes("spring")) {
-      return {
-        id: `msg_${Date.now()}`,
-        sender: 'ai',
-        text: `**Spring Boot** is an open-source Java framework used to build standalone, production-grade Spring applications with minimal configuration.
+  // E) GENERAL PROGRAMMING & TECH CONCEPTS
+  if (matchesKeyword("what is git", "explain git")) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `**Git** is a distributed version control system used to track changes in source code. It allows developers to collaborate, manage versions, create branches, merge changes, and maintain project history efficiently.`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
 
-### Key Features:
-- **Auto-Configuration**: Automatically configures dependencies based on classpath JARs.
-- **Embedded Web Server**: Comes with embedded Tomcat, Jetty, or Undertow.
-- **Microservices Ready**: Provides production metrics, health checks, and externalized configuration out of the box.`,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      };
-    }
+  if (matchesKeyword("what is github", "explain github")) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `**GitHub** is a cloud platform that hosts Git repositories. It helps developers collaborate, review code, manage pull requests, track issues, and automate workflows using GitHub Actions.`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
 
-    if (queryLower.includes("docker")) {
-      return {
-        id: `msg_${Date.now()}`,
-        sender: 'ai',
-        text: `**Docker** is a platform designed to develop, ship, and run applications inside lightweight, isolated environments called **containers**.
+  if (matchesKeyword("what is spring boot", "explain spring boot")) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `**Spring Boot** is a Java framework that helps you build production-ready applications quickly by reducing boilerplate configuration. It provides auto-configuration, embedded web servers (Tomcat/Jetty), and microservices support out of the box.`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
 
-### Core Concepts:
-- **Dockerfile**: Blueprint text file for building container images.
-- **Image**: Read-only template containing code, runtime, libraries, and environment.
-- **Container**: Runnable instance of an image.`,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      };
-    }
+  if (matchesKeyword("what is docker", "explain docker")) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `**Docker** is an open-source platform designed to develop, ship, and run applications inside lightweight, isolated environments called **containers**. Containers package code, runtime, system tools, and libraries together.`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
 
-    if (queryLower.includes("rest api") || queryLower.includes("restful")) {
-      return {
-        id: `msg_${Date.now()}`,
-        sender: 'ai',
-        text: `A **REST API** (Representational State Transfer) is an architectural style for designing networked applications over HTTP.
+  if (matchesKeyword("what is kubernetes", "explain kubernetes", "what is k8s")) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `**Kubernetes (K8s)** is an open-source container orchestration system for automating application deployment, scaling, load balancing, and management of containerized workloads across clusters.`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
 
-### HTTP Methods:
-- \`GET\`: Retrieve data
-- \`POST\`: Create a new resource
-- \`PUT\` / \`PATCH\`: Update a resource
-- \`DELETE\`: Remove a resource`,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      };
-    }
+  if (matchesKeyword("rest vs graphql", "rest and graphql", "difference between rest and graphql")) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `### REST vs GraphQL
+
+- **REST API**: Uses multiple HTTP endpoints returning fixed data structures per resource. Can suffer from over-fetching or under-fetching data.
+- **GraphQL**: Uses a single endpoint where clients specify exact fields required in a query request, optimizing payload size.`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
+
+  if (matchesKeyword("python vs java", "java vs python")) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `### Python vs Java
+
+- **Python**: Dynamically typed, interpreted, clean syntax. Ideal for AI/ML, data analysis, scripting, and rapid web prototyping.
+- **Java**: Statically typed, compiled to JVM bytecode, highly structured. Best for large-scale enterprise backends and high-concurrency systems.`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
+
+  if (matchesKeyword("react hooks", "explain react hooks")) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `**React Hooks** are built-in functions that let functional components manage state and side effects without writing class components (e.g., \`useState\`, \`useEffect\`, \`useContext\`, \`useMemo\`, \`useCallback\`).`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
+
+  // Detect if question is explicitly repository-related
+  const isRepoRelated = matchesKeyword(
+    "repo", "repository", "codebase", "this project", "this file", "this class", "this method", "this function",
+    "paymentservice", "paymentcontroller", "paymentrepository", "paymentrecord", "payments table", "schema.sql",
+    ".java", ".sql", "failing test", "unit test", "pull request", "review pr", "bug in", "error in", "impact",
+    "security scan", "dependency graph"
+  );
+
+  // If query is NOT repository-related and NOT matched above, provide a natural ChatGPT response
+  if (!isRepoRelated) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: `Regarding your question: **"${userQuery}"**
+
+I'm happy to help! Could you provide a bit more context on what specific details or code example you're looking for?`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
   }
 
   // =========================================================================
-  // MODE 2 — REPOSITORY-AWARE CHAT (RAG Analysis + Citations + Agent Status)
+  // MODE 2 — REPOSITORY ASSISTANT (Activated for Codebase Queries)
+  // Clean natural answers with exact file context
   // =========================================================================
 
   let responseText = "";
   let citations: Array<{ file: string; lines: string }> = [];
 
-  // A) Payment Service & Payment Flow
-  if (queryLower.includes("payment") || queryLower.includes("service") || queryLower.includes("flow") || queryLower.includes("process")) {
-    responseText = `### 💳 Payment Processing Architecture
+  // A) Payment Service & Flow
+  if (matchesKeyword("paymentservice", "payment", "flow", "process")) {
+    responseText = `In \`PaymentService.java\`, the payment validation happens before database persistence.
 
-In **${repo.name}**, payment execution follows **Domain-Driven Design (DDD)**:
-
-1. **REST Controller**: [\`PaymentController.java\`](file:///src/main/java/com/devtwin/payment/controller/PaymentController.java#L18) accepts POST requests at \`/api/v1/payments/process\`.
+### Key Execution Steps:
+1. **Controller Layer**: [\`PaymentController.java\`](file:///src/main/java/com/devtwin/payment/controller/PaymentController.java#L18) receives \`PaymentRequest\` DTO.
 2. **Service Layer**: [\`PaymentService.java\`](file:///src/main/java/com/devtwin/payment/service/PaymentService.java#L24) executes \`@Transactional executePayment()\`.
-3. **Database Repository**: [\`PaymentRecord.java\`](file:///src/main/java/com/devtwin/payment/entity/PaymentRecord.java) persists records to PostgreSQL \`payments\` table.
-4. **Cache & Messaging**: Redis caches payment status and Kafka emits \`PAYMENT_COMPLETED\` events.
+3. **Database Layer**: [\`PaymentRecord.java\`](file:///src/main/java/com/devtwin/payment/entity/PaymentRecord.java) persists record to PostgreSQL \`payments\` table.
+4. **Cache & Event Stream**: Redis caches record and Kafka publishes \`PAYMENT_COMPLETED\` event to \`payment-events\` topic.
 
 \`\`\`java
 // PaymentService.java
@@ -164,17 +208,13 @@ public PaymentResponse executePayment(PaymentRequest request) {
 }
 \`\`\``;
     citations = [
-      { file: "src/main/java/com/devtwin/payment/service/PaymentService.java", lines: "L24-L35" },
-      { file: "src/main/java/com/devtwin/payment/controller/PaymentController.java", lines: "L18-L28" }
+      { file: "src/main/java/com/devtwin/payment/service/PaymentService.java", lines: "L24-L35" }
     ];
   }
-  // B) Database / Schema
-  else if (queryLower.includes("db") || queryLower.includes("database") || queryLower.includes("schema") || queryLower.includes("table") || queryLower.includes("sql")) {
-    responseText = `### 🗄️ Repository Database & Entity Schema
+  // B) Database & Schema
+  else if (matchesKeyword("db", "database", "schema", "table", "sql")) {
+    responseText = `In the database schema (\`schema.sql\`), payments are stored in the PostgreSQL \`payments\` table:
 
-The project uses PostgreSQL with Spring Data JPA for data persistence.
-
-#### Table Definition: \`payments\`
 \`\`\`sql
 CREATE TABLE IF NOT EXISTS payments (
     id VARCHAR(64) PRIMARY KEY,
@@ -187,43 +227,19 @@ CREATE TABLE IF NOT EXISTS payments (
 CREATE INDEX idx_payments_user_id ON payments(user_id);
 \`\`\`
 
-#### Entity Mapping:
-- **File**: [\`PaymentRecord.java\`](file:///src/main/java/com/devtwin/payment/entity/PaymentRecord.java)
-- **Repository Interface**: [\`PaymentRepository.java\`](file:///src/main/java/com/devtwin/payment/repository/PaymentRepository.java)`;
+Entity mapping is handled in [\`PaymentRecord.java\`](file:///src/main/java/com/devtwin/payment/entity/PaymentRecord.java).`;
     citations = [
-      { file: "src/main/resources/schema.sql", lines: "L1-L10" },
-      { file: "src/main/java/com/devtwin/payment/entity/PaymentRecord.java", lines: "L1-L25" }
+      { file: "src/main/resources/schema.sql", lines: "L1-L10" }
     ];
   }
-  // C) Redis / Cache
-  else if (queryLower.includes("cache") || queryLower.includes("redis")) {
-    responseText = `### ⚡ Redis Caching Architecture
+  // C) Unit Tests & Failing Tests
+  else if (matchesKeyword("test", "failing", "fail", "unit tests")) {
+    responseText = `In \`PaymentServiceTest.java\`, the test suite verifies transactional payment execution.
 
-Caching is implemented to reduce database load and provide sub-millisecond payment status lookups.
-
-- **Primary Cache Class**: \`PaymentRedisCache\`
-- **TTL**: 1 Hour
-- **Key Format**: \`payment:status:{id}\`
-
-When \`getPaymentById(id)\` is invoked, DevTwin AI first queries Redis before falling back to PostgreSQL.`;
-    citations = [
-      { file: "src/main/java/com/devtwin/payment/service/PaymentService.java", lines: "L36-L45" }
-    ];
-  }
-  // D) Tests Failure / Test Analysis
-  else if (queryLower.includes("test") || queryLower.includes("fail") || queryLower.includes("failing")) {
-    responseText = `### 🧪 Test Suite Analysis
-
-Based on repository test suite execution:
-
-1. **Failing Test**: \`PaymentServiceTest.java\`
-   - **Reason**: Transactional rollback boundary mismatch.
-   - **Fix**: Update mock \`paymentRepository.save()\` expectation.
-2. **Flaky Test**: \`PaymentControllerIntegrationTest.java\`
-   - **Reason**: Async Kafka event listener latency.
+If unit tests are failing, the root cause is usually a missing mock expectation for \`paymentRepository.save()\`:
 
 \`\`\`java
-// Recommended fix in PaymentServiceTest.java
+// PaymentServiceTest.java
 @Test
 void testExecutePayment_Success() {
     when(paymentRepository.save(any())).thenReturn(mockRecord);
@@ -235,16 +251,9 @@ void testExecutePayment_Success() {
       { file: "src/test/java/com/devtwin/payment/PaymentServiceTest.java", lines: "L15-L30" }
     ];
   }
-  // E) Default Repository Fallback Response
+  // D) Default Codebase Response
   else {
-    responseText = `### 🧠 Codebase Analysis for: "${userQuery}"
-
-I analyzed **${repo.name}** repository context:
-
-- **Target Symbol**: \`PaymentService.java\`
-- **Core Workflow**: REST Controller → Service Transaction → PostgreSQL Persistence → Redis Cache → Kafka Event.
-
-If you have questions about specific code lines, unit tests, or security vulnerabilities, let me know!`;
+    responseText = `In \`PaymentService.java\`, the payment processing microservice handles transaction verification, PostgreSQL persistence, Redis caching, and Kafka event streaming.`;
     citations = [
       { file: "src/main/java/com/devtwin/payment/service/PaymentService.java", lines: "L1-L50" }
     ];
@@ -256,12 +265,5 @@ If you have questions about specific code lines, unit tests, or security vulnera
     text: responseText,
     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     citations: citations.length > 0 ? citations : undefined,
-    agentStatus: [
-      { agentName: "Planner Agent", status: "DONE", detail: "Repository RAG intent matched" },
-      { agentName: "Knowledge Graph Agent", status: "DONE", detail: "Traversed AST nodes" },
-      { agentName: "Synthesizer Agent", status: "DONE", detail: "Generated answer with code citations" }
-    ]
   };
 }
-
-

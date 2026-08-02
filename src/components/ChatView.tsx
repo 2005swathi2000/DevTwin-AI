@@ -102,7 +102,7 @@ Ask me anything about your code, bugs, architecture, or simply say **"Hi"**!`,
                 {msg.citations && msg.citations.length > 0 && (
                   <div className="pt-3 border-t border-white/[0.08] space-y-2 font-mono">
                     <div className="text-xs text-[#818CF8] font-bold uppercase tracking-wider flex items-center gap-1.5">
-                      <FileText className="w-3.5 h-3.5" /> Code Citations:
+                      <FileText className="w-3.5 h-3.5" /> Code References:
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {msg.citations.map((c, idx) => (
@@ -111,18 +111,6 @@ Ask me anything about your code, bugs, architecture, or simply say **"Hi"**!`,
                         </span>
                       ))}
                     </div>
-                  </div>
-                )}
-
-                {/* Multi-Agent Status Badges */}
-                {msg.agentStatus && (
-                  <div className="pt-3 border-t border-white/[0.08] flex flex-wrap items-center gap-2 font-mono text-[11px]">
-                    {msg.agentStatus.map((st, idx) => (
-                      <span key={idx} className="px-2.5 py-0.5 rounded-full bg-[#6366F1]/10 border border-[#6366F1]/30 text-[#818CF8] flex items-center gap-1 font-semibold">
-                        <CheckCircle2 className="w-3 h-3" />
-                        {st.agentName}: {st.detail}
-                      </span>
-                    ))}
                   </div>
                 )}
               </div>

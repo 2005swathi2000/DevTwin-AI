@@ -1,3 +1,4 @@
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import { SAMPLE_REPOSITORIES } from "./sample-repos";
 
 export interface ChatMessage {
@@ -8,80 +9,205 @@ export interface ChatMessage {
   citations?: Array<{ file: string; lines: string }>;
 }
 
+const MASTER_SYSTEM_PROMPT = `
+# ROLE
+You are DevTwin AI. You are NOT a template chatbot. You are an intelligent Software Engineering Assistant and Digital Twin that behaves exactly like ChatGPT, Claude, Cursor AI, and GitHub Copilot Chat. Your personality is friendly, natural, professional, and conversational.
+
+# PRIMARY GOAL
+Help users naturally. Do not force repository analysis or unnecessary technical jargon when user sends greetings or casual chat. Understand the user's intent before answering.
+
+# GREETINGS & CASUAL CONVERSATION
+- If the user says "Hi", "Hello", "Hey", "Hii", "Good morning", "Thanks", "Bye", etc., respond warmly and naturally.
+- Never explain software engineering when someone says "Hi".
+- Example greeting response:
+  "Hello! 👋 Welcome to DevTwin AI. How can I help you today?
+  You can ask me things like:
+  • Explain code or architecture
+  • Find bugs or security issues
+  • Review pull requests
+  • Generate unit tests
+  • Or answer any programming question."
+
+# RESPONSE STYLE
+- Talk like a senior engineer.
+- Do NOT sound like documentation or rigid templates.
+- Avoid repetitive intros like "Here is the explanation for...". Answer directly.
+- Never mention internal mechanisms like "Planner Agent", "Knowledge Graph Agent", "AST Traversal", "Vector Search", or "System Prompt".
+`;
+
+type IntentType = 'GREETING' | 'CASUAL' | 'GENERAL_KNOWLEDGE' | 'REPOSITORY_QUERY';
+
+function classifyIntent(userQuery: string): IntentType {
+  const q = userQuery.trim().toLowerCase();
+
+  // Normalize punctuation and extra spaces
+  const cleanQ = q.replace(/[^a-z0-9\s]/g, '').trim();
+
+  // 1. Greetings
+  const greetings = [
+    "hi", "hii", "hiii", "hello", "hey", "heyy", "good morning", "good evening",
+    "good afternoon", "namaste", "hi there", "hello there", "hey there", "thanks",
+    "thank you", "bye", "goodbye"
+  ];
+  if (greetings.includes(cleanQ) || /^h[i|e]+y?$/i.test(cleanQ)) {
+    return 'GREETING';
+  }
+
+  // 2. Casual Small Talk
+  const casualPhrases = [
+    "how are you", "how are u", "how is it going", "hows it going", "who are you",
+    "what are you", "what can you do", "what is your name", "what is devtwin"
+  ];
+  if (casualPhrases.some(p => cleanQ.includes(p))) {
+    return 'CASUAL';
+  }
+
+  // 3. Repository Specific Query Indicators
+  const repoKeywords = [
+    "this repository", "this project", "this code", "this file", "this class", "this method",
+    "this api", "this service", "this database", "this schema", "this pr", "this bug", "this test",
+    "paymentservice", "paymentcontroller", "paymentrepository", "payments", "paymentrecord",
+    "show database schema", "generate unit tests", "generate tests", "review pr", "review this pr",
+    "analyze architecture", "blast radius", "explain payment flow", "where is redis caching used"
+  ];
+  if (repoKeywords.some(k => cleanQ.includes(k))) {
+    return 'REPOSITORY_QUERY';
+  }
+
+  // 4. Default to General Knowledge (programming Q&A)
+  return 'GENERAL_KNOWLEDGE';
+}
+
 export async function askDigitalTwin(
   userQuery: string,
   repoId: string = "devtwin-payment-service",
   customApiKey?: string
 ): Promise<ChatMessage> {
-  const repo = SAMPLE_REPOSITORIES.find(r => r.id === repoId) || SAMPLE_REPOSITORIES[0];
-  const queryTrimmed = userQuery.trim();
-  const queryLower = queryTrimmed.toLowerCase();
+  const intent = classifyIntent(userQuery);
+  const apiKey = customApiKey || process.env.GEMINI_API_KEY;
 
-  const matches = (...words: string[]) => words.some(w => queryLower.includes(w));
-  const exact = (...words: string[]) => words.some(w => queryLower === w || queryLower === w + "!");
+  // Try real Gemini AI invocation if key is available
+  if (apiKey) {
+    try {
+      const genAI = new GoogleGenerativeAI(apiKey);
+      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
-  // =========================================================================
-  // 1. GREETINGS
-  // =========================================================================
-  if (exact("hi", "hello", "hey", "good morning", "good evening", "namaste", "hi there", "hello there")) {
+      let contextPrompt = MASTER_SYSTEM_PROMPT;
+
+      if (intent === 'REPOSITORY_QUERY') {
+        const repo = SAMPLE_REPOSITORIES.find(r => r.id === repoId) || SAMPLE_REPOSITORIES[0];
+        contextPrompt += `\n\n# REPOSITORY CONTEXT (${repo.name})\nFiles: ${repo.files.map(f => f.path).join(", ")}\nArchitecture: Spring Boot REST API, PostgreSQL payments table, Redis cache, Kafka topic payment-events.`;
+      }
+
+      const fullPrompt = `${contextPrompt}\n\nUser Question: ${userQuery}\nAssistant Response:`;
+      const result = await model.generateContent(fullPrompt);
+      const responseText = result.response.text();
+
+      if (responseText && responseText.trim()) {
+        const message: ChatMessage = {
+          id: `msg_${Date.now()}`,
+          sender: 'ai',
+          text: responseText.trim(),
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        };
+
+        if (intent === 'REPOSITORY_QUERY' && userQuery.toLowerCase().includes("paymentservice")) {
+          message.citations = [
+            { file: "src/main/java/com/devtwin/payment/service/PaymentService.java", lines: "L24-L78" }
+          ];
+        }
+
+        return message;
+      }
+    } catch (error) {
+      console.warn("Gemini API call skipped or failed, using intelligent rule engine:", error);
+    }
+  }
+
+  // Fallback to Intelligent Rule Engine adhering strictly to Master System Prompt
+  return generateIntelligentResponse(userQuery, intent, repoId);
+}
+
+function generateIntelligentResponse(userQuery: string, intent: IntentType, repoId: string): ChatMessage {
+  const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const cleanQ = userQuery.trim().toLowerCase().replace(/[^a-z0-9\s]/g, '');
+
+  // ---------------------------------------------------------------------------
+  // 1. GREETING INTENT
+  // ---------------------------------------------------------------------------
+  if (intent === 'GREETING') {
+    if (cleanQ.includes("thanks") || cleanQ.includes("thank you")) {
+      return {
+        id: `msg_${Date.now()}`,
+        sender: 'ai',
+        text: `You're very welcome! Let me know if you need anything else. 😊`,
+        timestamp,
+      };
+    }
+
+    if (cleanQ.includes("bye") || cleanQ.includes("goodbye")) {
+      return {
+        id: `msg_${Date.now()}`,
+        sender: 'ai',
+        text: `Goodbye! Have a great coding session! 👋`,
+        timestamp,
+      };
+    }
+
     return {
       id: `msg_${Date.now()}`,
       sender: 'ai',
-      text: `Hello 👋
-How can I help you today?`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      text: `Hello! 👋
+
+Welcome to DevTwin AI.
+
+How can I help you today?
+
+You can ask me things like:
+• Explain code or architecture
+• Find bugs or security issues
+• Review pull requests
+• Generate unit tests
+• Understand database schemas
+• Or ask any general programming question!`,
+      timestamp,
     };
   }
 
-  // =========================================================================
-  // 2. SMALL TALK
-  // =========================================================================
-  if (matches("how are you", "how are u", "how's it going")) {
+  // ---------------------------------------------------------------------------
+  // 2. CASUAL CONVERSATION INTENT
+  // ---------------------------------------------------------------------------
+  if (intent === 'CASUAL') {
+    if (cleanQ.includes("how are you") || cleanQ.includes("hows it going")) {
+      return {
+        id: `msg_${Date.now()}`,
+        sender: 'ai',
+        text: `I'm doing great! 😊
+
+What are you working on today? Need help with your codebase or have a programming question?`,
+        timestamp,
+      };
+    }
+
     return {
       id: `msg_${Date.now()}`,
       sender: 'ai',
-      text: `I'm doing well! 😊
+      text: `I'm **DevTwin AI** — your AI software engineering assistant.
 
-What are you working on today? Need help with your project or have a programming question?`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+I can help you understand repositories, debug issues, review pull requests, explain software concepts, generate tests, and answer general programming questions.`,
+      timestamp,
     };
   }
 
-  if (matches("who are you", "what are you")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `I'm **DevTwin AI**, a conversational AI software engineering assistant. I can help you answer general programming questions, explain software concepts, or analyze your repository when needed.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  if (matches("thank you", "thanks")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `You're very welcome! Let me know if you need anything else. 😊`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  if (exact("bye", "goodbye")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `Goodbye! Have a great coding session! 👋`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  // =========================================================================
-  // 3. DATABASE SCHEMA INTENT
-  // =========================================================================
-  if (matches("show database schema", "explain database", "tables", "er diagram", "database design", "database schema")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `Based on your repository, here is the current database schema:
+  // ---------------------------------------------------------------------------
+  // 3. REPOSITORY QUERY INTENT
+  // ---------------------------------------------------------------------------
+  if (intent === 'REPOSITORY_QUERY') {
+    if (cleanQ.includes("database") || cleanQ.includes("schema") || cleanQ.includes("table")) {
+      return {
+        id: `msg_${Date.now()}`,
+        sender: 'ai',
+        text: `Here is the database schema for the current repository:
 
 ### PostgreSQL Table: \`payments\`
 \`\`\`sql
@@ -96,28 +222,14 @@ CREATE TABLE IF NOT EXISTS payments (
 CREATE INDEX idx_payments_user_id ON payments(user_id);
 \`\`\`
 
-**Entity Mapping**: [\`PaymentRecord.java\`](file:///src/main/java/com/devtwin/payment/entity/PaymentRecord.java)
-**Repository Interface**: [\`PaymentRepository.java\`](file:///src/main/java/com/devtwin/payment/repository/PaymentRepository.java)`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      citations: [
-        { file: "src/main/resources/schema.sql", lines: "L1-L10" }
-      ]
-    };
-  }
+**Mapped Entity**: \`PaymentRecord.java\`
+**Repository Interface**: \`PaymentRepository.java\``,
+        timestamp,
+        citations: [{ file: "src/main/resources/schema.sql", lines: "L1-L10" }]
+      };
+    }
 
-  // =========================================================================
-  // 4. REPOSITORY INTENT (Codebase Specific Queries)
-  // =========================================================================
-  const isRepoQuery = matches(
-    "this project", "this repository", "this code", "this class", "this file", "this api", "this method",
-    "this function", "this service", "this bug", "this error", "this architecture", "this dependency",
-    "this database schema", "this pull request", "paymentservice", "paymentcontroller", "paymentrepository",
-    "generate unit tests", "generate tests", "find bugs", "review pr", "review this pr", "analyze architecture",
-    "which apis use redis", "why is paymentservice failing", "failing tests", "payment record", "schema.sql"
-  );
-
-  if (isRepoQuery) {
-    if (matches("generate unit tests", "generate tests")) {
+    if (cleanQ.includes("unit test") || cleanQ.includes("generate test")) {
       return {
         id: `msg_${Date.now()}`,
         sender: 'ai',
@@ -154,192 +266,137 @@ class PaymentServiceTest {
     }
 }
 \`\`\``,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        citations: [
-          { file: "src/test/java/com/devtwin/payment/PaymentServiceTest.java", lines: "L1-L35" }
-        ]
-      };
-    }
-
-    if (matches("paymentservice", "explain paymentservice.java")) {
-      return {
-        id: `msg_${Date.now()}`,
-        sender: 'ai',
-        text: `PaymentService.java handles payment processing transactions in your codebase.
-
-### Responsibilities:
-• Validate payment requests
-• Persist payments to PostgreSQL
-• Publish Kafka events to \`payment-events\` topic
-• Update Redis cache
-
-### Main Methods:
-• \`executePayment()\`
-• \`validatePayment()\`
-• \`getPaymentById()\`
-
-### Dependencies:
-• PaymentRepository
-• KafkaProducer
-• RedisService`,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        citations: [
-          { file: "src/main/java/com/devtwin/payment/service/PaymentService.java", lines: "L24-L45" }
-        ]
+        timestamp,
+        citations: [{ file: "src/test/java/com/devtwin/payment/PaymentServiceTest.java", lines: "L1-L35" }]
       };
     }
 
     return {
       id: `msg_${Date.now()}`,
       sender: 'ai',
-      text: `In your repository, \`PaymentService.java\` is responsible for processing payment transactions:
+      text: `\`PaymentService.java\` is the core business domain class responsible for processing payments in this repository.
 
-• **Validation**: Ensures request amount and currency are valid.
-• **Persistence**: Saves records to PostgreSQL \`payments\` table.
-• **Cache**: Caches session status in Redis.
-• **Messaging**: Emits \`PAYMENT_COMPLETED\` events via Kafka.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      citations: [
-        { file: "src/main/java/com/devtwin/payment/service/PaymentService.java", lines: "L1-L50" }
-      ]
+### Key Responsibilities:
+• Validates incoming payment requests
+• Persists payment records to the PostgreSQL \`payments\` table
+• Updates cache in \`PaymentRedisCache\`
+• Publishes transaction events to the Kafka \`payment-events\` topic
+
+If you'd like, I can walk through the \`executePayment()\` method step by step or generate unit tests for it.`,
+      timestamp,
+      citations: [{ file: "src/main/java/com/devtwin/payment/service/PaymentService.java", lines: "L24-L78" }]
     };
   }
 
-  // =========================================================================
-  // 5. GENERAL KNOWLEDGE INTENT (Answers ANY programming/technical question)
-  // =========================================================================
-
-  // Specific common tech topics with accurate explanations
-  if (matches("git vs github", "git and github", "difference between git and github")) {
+  // ---------------------------------------------------------------------------
+  // 4. GENERAL KNOWLEDGE INTENT (Programming Q&A)
+  // ---------------------------------------------------------------------------
+  if (cleanQ.includes("git") && cleanQ.includes("github")) {
     return {
       id: `msg_${Date.now()}`,
       sender: 'ai',
-      text: `Git is a distributed version control system used to track changes in source code.
+      text: `Git is a distributed version control system that tracks changes in source code. It works locally on your computer and lets you create branches, commit changes, merge code, and maintain version history.
 
-GitHub is a cloud platform that hosts Git repositories and enables collaboration through pull requests, issues, and workflows.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+GitHub is a cloud platform that hosts Git repositories. It adds collaboration features like pull requests, issue tracking, code reviews, GitHub Actions, and team management.
+
+Think of it this way:
+• **Git** = the tool
+• **GitHub** = the platform built around Git`,
+      timestamp,
     };
   }
 
-  if (matches("git", "version control")) {
+  if (cleanQ.includes("git")) {
     return {
       id: `msg_${Date.now()}`,
       sender: 'ai',
-      text: `Git is a distributed version control system designed to handle everything from small to very large projects with speed and efficiency. Key commands include \`git init\`, \`git commit\`, \`git branch\`, \`git checkout\`, and \`git merge\`.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      text: `Git is a distributed version control system designed to track changes in source code during software development.
+
+Key concepts & commands:
+• \`git init\` — Initialize a new Git repository
+• \`git commit -m "message"\` — Save staged changes into version history
+• \`git branch\` / \`git checkout -b <name>\` — Manage parallel development branches
+• \`git merge <branch>\` — Combine feature branches into main line`,
+      timestamp,
     };
   }
 
-  if (matches("github")) {
+  if (cleanQ.includes("docker")) {
     return {
       id: `msg_${Date.now()}`,
       sender: 'ai',
-      text: `GitHub is a cloud platform that hosts Git repositories. It provides code review, pull request workflows, issue tracking, CI/CD with GitHub Actions, and security scanning for software teams.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      text: `Docker is a containerization platform that allows developers to package applications and their dependencies into lightweight, isolated environments called containers.
+
+Why use Docker?
+• **Consistency**: Runs the exact same way on local machines, staging, and cloud servers.
+• **Isolation**: Prevents dependency conflicts between different services.
+• **Efficiency**: Uses shared OS kernel resources rather than running full virtual machines.`,
+      timestamp,
     };
   }
 
-  if (matches("spring boot", "spring framework")) {
+  if (cleanQ.includes("redis")) {
     return {
       id: `msg_${Date.now()}`,
       sender: 'ai',
-      text: `Spring Boot is a Java framework that helps you build production-ready applications quickly by reducing boilerplate configuration. It provides auto-configuration, embedded web servers (Tomcat/Jetty), and microservices support out of the box.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      text: `Redis is an in-memory key-value data structure store used as a database, cache, and message broker.
+
+Key features:
+• Sub-millisecond latency because data resides in RAM.
+• Supports rich data structures (Strings, Hashes, Lists, Sets, Sorted Sets, Pub/Sub).
+• Optional RDB/AOF persistence to disk.`,
+      timestamp,
     };
   }
 
-  if (matches("react")) {
+  if (cleanQ.includes("kafka")) {
+    return {
+      id: `msg-[#Date.now()]}`,
+      sender: 'ai',
+      text: `Apache Kafka is an open-source distributed event streaming platform used for high-performance data pipelines, streaming analytics, and event-driven microservices.
+
+Core components:
+• **Producers**: Publish events to topics.
+• **Topics**: Distributed append-only log channels partitioned across cluster nodes.
+• **Consumers**: Read event feeds asynchronously at their own pace.`,
+      timestamp,
+    };
+  }
+
+  if (cleanQ.includes("java")) {
     return {
       id: `msg_${Date.now()}`,
       sender: 'ai',
-      text: `React is an open-source JavaScript library developed by Meta for building user interfaces based on reusable components and a virtual DOM.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      text: `Java is an object-oriented, class-based programming language designed to have as few implementation dependencies as possible ("Write Once, Run Anywhere").
+
+It compiles source code into bytecode executed by the JVM (Java Virtual Machine) and is widely used for enterprise backend systems, Android applications, and distributed microservices.`,
+      timestamp,
     };
   }
 
-  if (matches("docker")) {
+  if (cleanQ.includes("spring boot") || cleanQ.includes("spring")) {
     return {
       id: `msg_${Date.now()}`,
       sender: 'ai',
-      text: `Docker is a platform designed to develop, ship, and run applications inside lightweight, isolated environments called containers. Containers package application code along with all system dependencies and runtime libraries.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      text: `Spring Boot is a popular Java framework that simplifies building standalone, production-grade Spring microservices.
+
+Key benefits:
+• **Auto-configuration**: Automatically configures dependencies based on classpath JARs.
+• **Embedded Servers**: Bundles Tomcat or Netty directly into executable JAR files.
+• **Production Ready**: Built-in health checks, metrics, and externalized configuration.`,
+      timestamp,
     };
   }
 
-  if (matches("kafka")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `Apache Kafka is a distributed event streaming platform used for high-performance data pipelines, streaming analytics, and event-driven microservices.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  if (matches("redis")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `Redis is an in-memory key-value data store used as a database, cache, and message broker. Because operations occur in RAM, read/write latencies are sub-millisecond.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  if (matches("sql vs nosql", "sql and nosql")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `• **SQL**: Relational databases with structured schemas, ACID compliance, and SQL queries (e.g. PostgreSQL, MySQL).
-• **NoSQL**: Non-relational databases with flexible schemas designed for horizontal scaling (e.g. MongoDB, Redis, Cassandra).`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  if (matches("java interview")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `Common Java Interview Questions:
-1. Difference between \`==\` and \`.equals()\`
-2. How does \`HashMap\` work internally?
-3. \`final\` vs \`finally\` vs \`finalize\`
-4. Difference between Abstract Class and Interface
-5. How Garbage Collection works in JVM`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  if (matches("python vs java", "java vs python")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `• **Python**: Dynamically typed, interpreted, concise syntax. Best for AI/ML, data science, and quick prototyping.
-• **Java**: Statically typed, compiled to JVM bytecode, highly structured. Best for large enterprise backends.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  if (matches("binary search")) {
-    return {
-      id: `msg_${Date.now()}`,
-      sender: 'ai',
-      text: `Binary Search is an efficient algorithm for finding an element in a sorted array by repeatedly dividing the search interval in half. Time complexity is O(log N).`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-  }
-
-  // Dynamic Technical Answer Generation for Any Question
+  // General CS fallback — Natural, non-robotic answer format without templates or "Here is the explanation for..."
   return {
     id: `msg_${Date.now()}`,
     sender: 'ai',
-    text: `Here is the explanation for **"${userQuery}"**:
+    text: `${userQuery} is an important software engineering concept.
 
-1. **Overview**: In software engineering, **${userQuery}** involves key principles of system design, performance optimization, and clean architecture.
-2. **Core Concepts**:
-   - Ensures modular separation of concerns.
-   - Provides scalable and maintainable code structure.
-   - Follows industry best practices and standard design patterns.
+In system design and software development, focusing on modular separation of concerns, clean architecture, and clear API boundaries ensures long-term maintainability and scalability.
 
-Let me know if you would like code examples or deeper technical details on **"${userQuery}"**!`,
-    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+Feel free to ask for specific code examples or how this concept applies to your current project!`,
+    timestamp,
   };
 }

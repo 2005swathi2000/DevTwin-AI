@@ -11,6 +11,8 @@ import { PRReviewerView } from "@/components/PRReviewerView";
 import { ScorecardView } from "@/components/ScorecardView";
 import { TestGenView } from "@/components/TestGenView";
 import { ObservabilityView } from "@/components/ObservabilityView";
+import { HelpDocsView } from "@/components/HelpDocsView";
+import { PlansRoadmapView } from "@/components/PlansRoadmapView";
 import { SAMPLE_REPOSITORIES } from "@/lib/engine/sample-repos";
 
 export default function DashboardPage() {
@@ -38,12 +40,14 @@ export default function DashboardPage() {
           <div className="w-full">
             {activeTab === "overview" && <OverviewView repoId={activeRepoId} onNavigateTab={setActiveTab} />}
             {activeTab === "chat" && <ChatView repoId={activeRepoId} apiKey={apiKey} />}
-            {activeTab === "graph" && <KnowledgeGraphView repoId={activeRepoId} />}
+            {activeTab === "graph" && <KnowledgeGraphView repoId={activeRepoId} onNavigateTab={setActiveTab} />}
             {activeTab === "simulator" && <ImpactSimulatorView repoId={activeRepoId} />}
             {activeTab === "pr-review" && <PRReviewerView />}
             {activeTab === "scorecard" && <ScorecardView repoId={activeRepoId} />}
             {activeTab === "testgen" && <TestGenView repoId={activeRepoId} />}
             {activeTab === "observability" && <ObservabilityView />}
+            {activeTab === "help" && <HelpDocsView onNavigateTab={setActiveTab} />}
+            {activeTab === "plans-roadmap" && <PlansRoadmapView />}
           </div>
         </main>
       </div>

@@ -10,6 +10,7 @@ import {
   Settings,
   HelpCircle,
   Sparkles,
+  Star,
 } from "lucide-react";
 
 export type ModuleTab =
@@ -21,7 +22,8 @@ export type ModuleTab =
   | "scorecard"
   | "graph"
   | "observability"
-  | "help";
+  | "help"
+  | "plans-roadmap";
 
 interface SidebarProps {
   activeTab: ModuleTab;
@@ -42,6 +44,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
   const secondaryNavItems = [
     { id: "observability" as ModuleTab, label: "Settings", icon: Settings },
     { id: "help" as ModuleTab, label: "Help & Docs", icon: HelpCircle },
+    { id: "plans-roadmap" as ModuleTab, label: "Plans & Roadmap", icon: Star },
   ];
 
   return (
@@ -58,7 +61,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
                 onClick={() => onTabChange(item.id)}
                 className={`w-full h-11 flex items-center px-3.5 rounded-xl text-sm font-medium transition-all duration-150 cursor-pointer ${
                   isActive
-                    ? "bg-[#6366F1] text-white font-semibold shadow-md shadow-[#6366F1]/30"
+                    ? "bg-[#7C5CFC] text-white font-semibold shadow-md shadow-[#7C5CFC]/30"
                     : "text-[#9CA3AF] hover:text-white hover:bg-white/[0.05]"
                 }`}
               >
@@ -84,11 +87,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
                 onClick={() => onTabChange(item.id)}
                 className={`w-full h-11 flex items-center gap-3 px-3.5 rounded-xl text-sm font-medium transition-all duration-150 cursor-pointer ${
                   isActive
-                    ? "bg-[#6366F1] text-white font-semibold"
+                    ? "bg-[#7C5CFC] text-white font-semibold"
                     : "text-[#9CA3AF] hover:text-white hover:bg-white/[0.05]"
                 }`}
               >
-                <Icon className="w-4 h-4 text-[#9CA3AF]" />
+                <Icon className={`w-4 h-4 ${isActive ? "text-white" : "text-[#9CA3AF]"}`} />
                 <span>{item.label}</span>
               </button>
             );
@@ -97,21 +100,23 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
       </div>
 
       {/* Upgrade Pro Card at Bottom */}
-      <div className="p-4 rounded-2xl bg-gradient-to-b from-[#13172b] to-[#0d1020] border border-[#6366F1]/20 text-center space-y-3 shadow-lg">
-        <div className="w-8 h-8 rounded-lg bg-[#6366F1]/20 border border-[#6366F1]/40 flex items-center justify-center text-[#818CF8] mx-auto">
+      <div className="p-4 rounded-2xl bg-gradient-to-b from-[#13172b] to-[#0d1020] border border-[#7C5CFC]/20 text-center space-y-3 shadow-lg">
+        <div className="w-8 h-8 rounded-lg bg-[#7C5CFC]/20 border border-[#7C5CFC]/40 flex items-center justify-center text-[#7C5CFC] mx-auto">
           <Sparkles className="w-4 h-4" />
         </div>
         <div className="space-y-1">
           <div className="font-bold text-sm text-white">DevTwin AI Pro</div>
           <p className="text-xs text-[#9CA3AF] leading-relaxed">
-            Unlock advanced insights, custom models and more.
+            Unlock advanced insights, custom models & roadmap.
           </p>
         </div>
-        <button className="w-full py-2 px-3 rounded-xl bg-[#6366F1] hover:bg-[#4F46E5] text-white text-xs font-bold transition-all shadow-md">
+        <button
+          onClick={() => onTabChange("plans-roadmap")}
+          className="w-full py-2 px-3 rounded-xl bg-[#7C5CFC] hover:bg-[#6344E7] text-white text-xs font-bold transition-all shadow-md cursor-pointer"
+        >
           Upgrade Plan
         </button>
       </div>
     </aside>
   );
 };
-

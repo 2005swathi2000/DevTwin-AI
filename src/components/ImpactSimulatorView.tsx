@@ -147,7 +147,7 @@ export const ImpactSimulatorView: React.FC<ImpactSimulatorViewProps> = ({ repoId
                 <div className="flex items-center justify-between text-xs font-mono text-[#9CA3AF]">
                   <span>Risk</span>
                   <span className={`px-2.5 py-0.5 rounded-full font-bold text-[11px] ${
-                    impactResult.riskLevel === "High"
+                    impactResult.riskLevel === "HIGH" || impactResult.riskLevel === "CRITICAL"
                       ? "bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30"
                       : "bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30"
                   }`}>
@@ -158,7 +158,7 @@ export const ImpactSimulatorView: React.FC<ImpactSimulatorViewProps> = ({ repoId
                   {impactResult.riskScore}%
                 </div>
                 <p className="text-xs text-[#9CA3AF]">
-                  {impactResult.riskLevel === "High" ? "Breaking API & DB logic" : "Safe isolated change"}
+                  {impactResult.riskLevel === "HIGH" || impactResult.riskLevel === "CRITICAL" ? "Breaking API & DB logic" : "Safe isolated change"}
                 </p>
               </div>
 

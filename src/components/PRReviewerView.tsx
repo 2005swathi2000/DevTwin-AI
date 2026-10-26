@@ -112,7 +112,7 @@ export const PRReviewerView: React.FC = () => {
         <div className="space-y-8">
           <div className="p-5 rounded-2xl bg-accent-violet/10 border border-accent-violet/30 text-[18px] font-mono text-accent-violet flex items-center gap-3">
             <History className="w-6 h-6 shrink-0" />
-            Engineering Decision Replay answers "Why was this code or library introduced?" by synthesizing commit history and architectural context.
+            Engineering Decision Replay answers &quot;Why was this code or library introduced?&quot; by synthesizing commit history and architectural context.
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

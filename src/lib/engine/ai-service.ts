@@ -49,7 +49,14 @@ function classifyIntent(userQuery: string): IntentType {
     "good afternoon", "namaste", "hi there", "hello there", "hey there", "thanks",
     "thank you", "bye", "goodbye"
   ];
-  if (greetings.includes(cleanQ) || /^h[i|e]+y?$/i.test(cleanQ)) {
+  if (
+    greetings.includes(cleanQ) ||
+    cleanQ.startsWith("thank") ||
+    cleanQ.includes("thanks") ||
+    cleanQ.startsWith("bye") ||
+    cleanQ.includes("goodbye") ||
+    /^h[i|e]+y?$/i.test(cleanQ)
+  ) {
     return 'GREETING';
   }
 
@@ -78,16 +85,33 @@ function classifyIntent(userQuery: string): IntentType {
   return 'GENERAL_KNOWLEDGE';
 }
 
+export const DEFAULT_AI_TIMEOUT_MS = 10000;
+export const MAX_CHAT_QUERY_LENGTH = 5000;
+
 export async function askDigitalTwin(
   userQuery: string,
   repoId: string = "devtwin-payment-service",
-  customApiKey?: string
+  customApiKey?: string,
+  timeoutMs: number = DEFAULT_AI_TIMEOUT_MS
 ): Promise<ChatMessage> {
-  const intent = classifyIntent(userQuery);
-  const apiKey = customApiKey || process.env.GEMINI_API_KEY;
+  const safeQuery = typeof userQuery === 'string' ? userQuery.trim() : '';
+  if (!safeQuery) {
+    return {
+      id: `msg_${Date.now()}`,
+      sender: 'ai',
+      text: "Please provide a question or topic so I can assist you with your code or architecture.",
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+  }
+
+  const intent = classifyIntent(safeQuery);
+  const apiKey = customApiKey || process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 
   // Try real Gemini AI invocation if key is available
   if (apiKey) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
     try {
       const genAI = new GoogleGenerativeAI(apiKey);
       const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
@@ -99,8 +123,12 @@ export async function askDigitalTwin(
         contextPrompt += `\n\n# REPOSITORY CONTEXT (${repo.name})\nFiles: ${repo.files.map(f => f.path).join(", ")}\nArchitecture: Spring Boot REST API, PostgreSQL payments table, Redis cache, Kafka topic payment-events.`;
       }
 
-      const fullPrompt = `${contextPrompt}\n\nUser Question: ${userQuery}\nAssistant Response:`;
-      const result = await model.generateContent(fullPrompt);
+      const fullPrompt = `${contextPrompt}\n\nUser Question: ${safeQuery}\nAssistant Response:`;
+      const result = await model.generateContent({
+        contents: [{ role: 'user', parts: [{ text: fullPrompt }] }],
+      }, { signal: controller.signal });
+
+      clearTimeout(timeoutId);
       const responseText = result.response.text();
 
       if (responseText && responseText.trim()) {
@@ -111,7 +139,7 @@ export async function askDigitalTwin(
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         };
 
-        if (intent === 'REPOSITORY_QUERY' && userQuery.toLowerCase().includes("paymentservice")) {
+        if (intent === 'REPOSITORY_QUERY' && safeQuery.toLowerCase().includes("paymentservice")) {
           message.citations = [
             { file: "src/main/java/com/devtwin/payment/service/PaymentService.java", lines: "L24-L78" }
           ];
@@ -119,13 +147,22 @@ export async function askDigitalTwin(
 
         return message;
       }
-    } catch (error) {
-      console.warn("Gemini API call skipped or failed, using intelligent rule engine:", error);
+    } catch (error: any) {
+      clearTimeout(timeoutId);
+      if (error?.name === 'AbortError' || controller.signal.aborted) {
+        console.warn(`[DevTwin AI] Gemini API request timed out after ${timeoutMs}ms, falling back to local engine.`);
+      } else {
+        const rawMsg = error?.message || String(error);
+        const safeMsg = rawMsg
+          .replace(/key=[A-Za-z0-9_-]+/gi, 'key=[REDACTED]')
+          .replace(/AIza[0-9A-Za-z-_]{35}/g, '[REDACTED_API_KEY]');
+        console.warn("[DevTwin AI] Gemini API call skipped or failed, using intelligent rule engine:", safeMsg);
+      }
     }
   }
 
   // Fallback to Intelligent Rule Engine adhering strictly to Master System Prompt
-  return generateIntelligentResponse(userQuery, intent, repoId);
+  return generateIntelligentResponse(safeQuery, intent, repoId);
 }
 
 function generateIntelligentResponse(userQuery: string, intent: IntentType, repoId: string): ChatMessage {

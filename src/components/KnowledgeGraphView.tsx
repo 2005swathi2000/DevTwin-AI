@@ -325,7 +325,7 @@ const KnowledgeGraphInner: React.FC<KnowledgeGraphViewProps> = ({ repoId, onNavi
 
   // Filter & Dimming state
   const processedNodes = useMemo(() => {
-    let connectedIds = new Set<string>();
+    const connectedIds = new Set<string>();
     if (hoveredNodeId) {
       connectedIds.add(hoveredNodeId);
       edges.forEach((e) => {

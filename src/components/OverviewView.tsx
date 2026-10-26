@@ -85,7 +85,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ repoId, onNavigateTa
             {greeting}, Swathi! 👋
           </h1>
           <p className="text-sm text-[#9CA3AF] mt-1">
-            Let's analyze your codebase and predict what's next.
+            Let&apos;s analyze your codebase and predict what&apos;s next.
           </p>
         </div>
 

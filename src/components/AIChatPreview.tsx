@@ -76,7 +76,7 @@ export default function AIChatPreview() {
                     : "bg-[#111827] text-[#94A3B8] border-white/[0.08] hover:text-white"
                 }`}
               >
-                "{p.user}"
+                &quot;{p.user}&quot;
               </button>
             ))}
           </div>

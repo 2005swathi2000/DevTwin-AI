@@ -53,7 +53,16 @@ I can help you understand codebases, debug issues, review code, explain software
       const aiResponse = await askDigitalTwin(textToSend, repoId, apiKey);
       setMessages((prev) => [...prev, aiResponse]);
     } catch (error) {
-      console.error(error);
+      console.error("[ChatView] Error asking digital twin:", error);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `msg_err_${Date.now()}`,
+          sender: "ai",
+          text: "I encountered an unexpected issue processing your query. Please try again or rephrase your question.",
+          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        },
+      ]);
     } finally {
       setIsLoading(false);
     }
@@ -71,7 +80,7 @@ I can help you understand codebases, debug issues, review code, explain software
     // Process markdown headers, bolding, inline code, and lists
     const lines = text.split("\n");
     return lines.map((line, i) => {
-      let formatted = line;
+      const formatted = line;
 
       // Clean bold formatting tags
       const parts = formatted.split(/(\*\*.*?\*\*|`.*?`)/g);
